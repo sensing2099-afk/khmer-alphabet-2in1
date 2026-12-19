@@ -1,8 +1,8 @@
 // Service worker: ដំណើរការក្រៅបណ្ដាញ (offline) + រក្សាទុកសំឡេងដែលបានលេងរួច
-const VERSION = 'khmer-2in1-v1';
+const VERSION = 'khmer-2in1-v2';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
-const AUDIO = 'khmer-2in1-audio'; // audio is kept across versions
+const AUDIO = 'khmer-2in1-audio-v2'; // audio is kept across versions
 
 const SHELL_FILES = [
   './', 'index.html', 'peg.html', 'adventure.html',

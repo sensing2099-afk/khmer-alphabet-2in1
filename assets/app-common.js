@@ -2,8 +2,9 @@
  * កូដរួម៖ សំឡេងអានខ្មែរ (Voice), សំឡេងល្បែង (Sfx), ការរក្សាទុក (Progress)
  *
  * លំដាប់ប្រភពសំឡេងអានខ្មែរ (ច្បាស់បំផុត → ចុងក្រោយ)៖
- *   1) ឯកសារ MP3 ក្នុង /audio (បង្កើតដោយ npm run audio ឬថតសំឡេងគ្រូផ្ទាល់)
- *   2) /api/tts  — Vercel function ទាញសំឡេង Google ភាសាខ្មែរ (km)
+ *   1) ឯកសារ MP3 ក្នុង /audio — សំឡេង Neural ខ្មែរ (Microsoft ស្រីមុំ) បង្កើតពេល Vercel build
+ *      ឬសំឡេងគ្រូថតផ្ទាល់
+ *   2) /api/tts  — Vercel function បង្កើតសំឡេង Neural ខ្មែរភ្លាមៗ (បម្រុងដោយ Google)
  *   3) Google TTS ផ្ទាល់ពី browser (ពេលបើកជា file:// ឬ API មិនដំណើរការ)
  *   4) speechSynthesis របស់ឧបករណ៍ (ចុងក្រោយ — ច្រើនតែគ្មានសំឡេងខ្មែរ)
  * ========================================================= */
@@ -80,7 +81,8 @@
     'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=km&q=' + encodeURIComponent(t);
 
   const Voice = {
-    rate: 0.9,             // ល្បឿនអានយឺតបន្តិចសម្រាប់កុមារ
+    rate: 1.0,             // MP3/API បានបន្ថយល្បឿនរួចហើយ (-15%) ពេលបង្កើត
+    googleRate: 0.9,       // Google ផ្ទាល់៖ បន្ថយល្បឿននៅលើ browser
     manifest: {},          // { "ក": "a1b2c3.mp3", ... }
     apiOk: isHttp,
     googleOk: true,
@@ -128,7 +130,7 @@
     return url;
   }
 
-  function playSrc(src) {
+  function playSrc(src, rate) {
     return new Promise(resolve => {
       const a = el();
       let done = false;
@@ -145,9 +147,9 @@
       a.onplaying = () => clearTimeout(timer);
       a.onended = () => finish(true);
       a.onerror = () => finish(false);
-      a.defaultPlaybackRate = Voice.rate;
+      a.defaultPlaybackRate = rate;
       a.src = src;
-      a.playbackRate = Voice.rate;
+      a.playbackRate = rate;
       try { a.preservesPitch = true; } catch (e) { /* old browsers */ }
       const p = a.play();
       if (p && p.catch) {
@@ -177,10 +179,10 @@
       try {
         const src = await resolveSrc(s.src);
         if (token !== Voice._token) return;
-        result = await playSrc(src);
+        result = await playSrc(src, s.kind === 'google' ? Voice.googleRate : Voice.rate);
       } catch (e) { result = false; }
       if (token !== Voice._token) return;
-      if (result === true) { Voice.lastSource = s.kind === 'mp3' ? 'mp3' : 'google'; return; }
+      if (result === true) { Voice.lastSource = s.kind; return; }
       if (result === 'blocked' || result === 'aborted') return; // browser wants a tap first
       if (s.kind === 'api') Voice.apiOk = false;
       if (s.kind === 'google') Voice.googleOk = false;

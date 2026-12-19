@@ -5,8 +5,14 @@
   "type": "module",
   "description": "ប្រព័ន្ធរៀនព្យញ្ជនៈខ្មែរ ២ ក្នុង ១ — Khmer alphabet games with clear Khmer voice",
   "scripts": {
-    "audio": "node scripts/generate-audio.mjs",
+    "build": "node scripts/build.mjs",
+    "audio": "node scripts/build.mjs && node scripts/save-audio.mjs",
     "dev": "npx vercel dev"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "msedge-tts": "^2.1.1"
+  }
 }
