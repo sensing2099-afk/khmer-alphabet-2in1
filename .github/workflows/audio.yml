@@ -1,0 +1,39 @@
+# បង្កើតសំឡេងខ្មែរ Neural (MP3) ហើយ commit ចូល audio/ ដោយស្វ័យប្រវត្តិ
+name: Generate Khmer audio
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/khmer-data.js'
+      - 'lib/tts.mjs'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: khmer-audio
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run audio
+      - name: Commit audio files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio
+          if git diff --cached --quiet; then
+            echo "No audio changes"
+          else
+            git commit -m "សំឡេងខ្មែរ Neural (MP3) — generated"
+            git push
+          fi
