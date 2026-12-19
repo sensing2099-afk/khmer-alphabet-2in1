@@ -8,6 +8,7 @@ on:
     paths:
       - 'assets/khmer-data.js'
       - 'lib/tts.mjs'
+      - 'scripts/build.mjs'
 
 permissions:
   contents: write
@@ -26,6 +27,9 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npm run audio
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}
       - name: Commit audio files
         run: |
           git config user.name "github-actions[bot]"

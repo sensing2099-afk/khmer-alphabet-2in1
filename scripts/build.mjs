@@ -6,7 +6,25 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { synthKhmer, closeTts, DEFAULT_VOICE, DEFAULT_RATE } from '../lib/tts.mjs';
+import { execFileSync } from 'node:child_process';
+import os from 'node:os';
+import { synthKhmer, closeTts, voiceProfile, hasGemini } from '../lib/tts.mjs';
+
+const PROFILE = voiceProfile();
+const hasFfmpeg = (() => { try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); return true; } catch (e) { return false; } })();
+
+// WAV (Gemini) → MP3, trim leading/trailing silence, even loudness
+function toMp3(wav) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tts-'));
+  const a = path.join(tmp, 'in.wav'), b = path.join(tmp, 'out.mp3');
+  fs.writeFileSync(a, wav);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', a, '-af',
+    'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,adelay=60,apad=pad_dur=0.12,loudnorm=I=-16:TP=-1.5',
+    '-ar', '24000', '-ac', '1', '-b:a', '96k', b]);
+  const out = fs.readFileSync(b);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  return out;
+}
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'public');
@@ -41,12 +59,17 @@ const engines = {};
 for (const text of texts) {
   const own = committed[text];
   if (own && fs.existsSync(path.join(root, 'audio', own)) && !own.startsWith('tts-')) { manifest[text] = own; kept++; continue; }
-  const file = 'tts-' + crypto.createHash('sha1').update(`${DEFAULT_VOICE}|${DEFAULT_RATE}|${text}`).digest('hex').slice(0, 12) + '.mp3';
+  const file = 'tts-' + crypto.createHash('sha1').update(`${PROFILE}|${text}`).digest('hex').slice(0, 12) + '.mp3';
   const cached = path.join(root, 'audio', file);
   if (fs.existsSync(cached)) { manifest[text] = file; kept++; continue; }
   try {
-    const { audio, engine } = await synthKhmer(text);
+    let { audio, engine, mime } = await synthKhmer(text);
+    if (!/mpeg|mp3/i.test(mime || '')) {
+      if (!hasFfmpeg) throw new Error('need ffmpeg to convert ' + mime);
+      audio = toMp3(audio);
+    }
     fs.writeFileSync(path.join(audioOut, file), audio);
+    if (engine === 'gemini' && !process.env.TTS_NO_DELAY) await new Promise(r => setTimeout(r, 1500)); // stay under rate limits
     manifest[text] = file;
     engines[engine] = (engines[engine] || 0) + 1;
     made++;
@@ -59,5 +82,5 @@ for (const text of texts) {
 closeTts();
 
 fs.writeFileSync(path.join(audioOut, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-console.log(`\nសំឡេង (${DEFAULT_VOICE}, ${DEFAULT_RATE}): ថ្មី ${made} ${JSON.stringify(engines)} • មានរួច ${kept} • បរាជ័យ ${failed} • សរុប ${texts.size}`);
+console.log(`\nសំឡេង (${PROFILE.split('|').slice(0, 3).join(' ')}): ថ្មី ${made} ${JSON.stringify(engines)} • មានរួច ${kept} • បរាជ័យ ${failed} • សរុប ${texts.size}`);
 process.exit(0);

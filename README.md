@@ -5,6 +5,16 @@
 - **peg.html** — ល្បែងជ្រើសរើសព្យញ្ជនៈ (ក - អ) + តារាងព្យញ្ជនៈ ៣៣ តួ
 - **adventure.html** — ផ្សងព្រេងអក្សរខ្មែរ (ដង្កៀប, ពពុះ, ពងកំណប់, សៀវភៅស្ទីគ័រ)
 
+## សំឡេង Gemini 3.8 Flash TTS (ធម្មជាតិបំផុត)
+1. GitHub → Settings → Secrets and variables → Actions → **New repository secret**
+   `GEMINI_API_KEY` = API key របស់អ្នក (https://aistudio.google.com/apikey)
+2. Actions → **Generate Khmer audio** → **Run workflow**
+3. GitHub បង្កើត MP3 ទាំង ៧៤ ដោយ Gemini ហើយ commit; Vercel ដាក់ live ដោយខ្លួនឯង
+
+ប្ដូរសំឡេង Gemini៖ Settings → Secrets and variables → Actions → **Variables** → `GEMINI_VOICE`
+(ឧ. `Sulafat` កក់ក្ដៅ — លំនាំដើម, `Vindemiatrix` ទន់ភ្លន់, `Achird` រួសរាយ, `Charon` ប្រុស) រួច Run workflow ម្ដងទៀត។
+បើគ្មាន key ប្រព័ន្ធប្រើ Microsoft ស្រីមុំ ដូចមុន។
+
 ## សំឡេងខ្មែរច្បាស់ (Neural)
 - ប្រើសំឡេង **Microsoft Neural ភាសាខ្មែរ** `km-KH-SreymomNeural` (ស្រី) ល្បឿន -15% សម្រាប់កុមារ
 - ពេល Vercel build (`npm run build`) វាបង្កើត MP3 សម្រាប់គ្រប់ព្យញ្ជនៈ ពាក្យ និងឃ្លាសរសើរ (~៧៤ ឯកសារ)
