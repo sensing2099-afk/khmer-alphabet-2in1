@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ផ្សងព្រេងអក្សរខ្មែរ - Khmer Alphabet Adventure</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Khmer -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&family=Moul&family=Noto+Sans+Khmer:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Battambang', 'Noto Sans Khmer', sans-serif;
+            background: linear-gradient(180deg, #7DD3FC 0%, #BAE6FD 35%, #FEF08A 80%, #86EFAC 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-moul { font-family: 'Moul', serif; }
+        .font-battambang { font-family: 'Battambang', sans-serif; }
+
+        /* 3D Glossy Tactile Buttons */
+        .btn-3d {
+            transition: all 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            top: 0;
+        }
+        .btn-3d:active:not(:disabled) {
+            top: 6px;
+        }
+
+        .btn-emerald {
+            background: linear-gradient(180deg, #34D399 0%, #059669 100%);
+            box-shadow: 0 7px 0 #065F46, 0 12px 20px rgba(5, 150, 105, 0.35);
+        }
+        .btn-emerald:active:not(:disabled) { box-shadow: 0 1px 0 #065F46, 0 4px 8px rgba(5, 150, 105, 0.35); }
+
+        .btn-sky {
+            background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+            box-shadow: 0 7px 0 #075985, 0 12px 20px rgba(2, 132, 199, 0.35);
+        }
+        .btn-sky:active:not(:disabled) { box-shadow: 0 1px 0 #075985, 0 4px 8px rgba(2, 132, 199, 0.35); }
+
+        .btn-amber {
+            background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+            box-shadow: 0 7px 0 #92400E, 0 12px 20px rgba(217, 119, 6, 0.35);
+        }
+        .btn-amber:active:not(:disabled) { box-shadow: 0 1px 0 #92400E, 0 4px 8px rgba(217, 119, 6, 0.35); }
+
+        .btn-purple {
+            background: linear-gradient(180deg, #C084FC 0%, #7E22CE 100%);
+            box-shadow: 0 7px 0 #581C87, 0 12px 20px rgba(126, 34, 206, 0.35);
+        }
+        .btn-purple:active:not(:disabled) { box-shadow: 0 1px 0 #581C87, 0 4px 8px rgba(126, 34, 206, 0.35); }
+
+        .btn-pink {
+            background: linear-gradient(180deg, #F472B6 0%, #DB2777 100%);
+            box-shadow: 0 7px 0 #9D174D, 0 12px 20px rgba(219, 39, 119, 0.35);
+        }
+        .btn-pink:active:not(:disabled) { box-shadow: 0 1px 0 #9D174D, 0 4px 8px rgba(219, 39, 119, 0.35); }
+
+        /* Scenic Animations */
+        @keyframes driftCloud {
+            0% { transform: translateX(-120px); }
+            100% { transform: translateX(110vw); }
+        }
+        .cloud-1 { animation: driftCloud 36s linear infinite; }
+        .cloud-2 { animation: driftCloud 52s linear infinite; animation-delay: -18s; }
+        .cloud-3 { animation: driftCloud 44s linear infinite; animation-delay: -9s; }
+
+        @keyframes floatBob {
+            0%, 100% { transform: translateY(0px) rotate(-1deg); }
+            50% { transform: translateY(-10px) rotate(1.5deg); }
+        }
+        .animate-float { animation: floatBob 3s ease-in-out infinite; }
+
+        @keyframes bubbleFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-14px) scale(1.04); }
+        }
+        .bubble-orb {
+            background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.35) 25%, rgba(56, 189, 248, 0.55) 70%, rgba(2, 132, 199, 0.85) 100%);
+            box-shadow: inset -6px -6px 16px rgba(255,255,255,0.6), inset 4px 4px 12px rgba(255,255,255,0.9), 0 12px 24px rgba(2, 132, 199, 0.3);
+            border: 3px solid rgba(255,255,255,0.85);
+            animation: bubbleFloat 2.8s ease-in-out infinite;
+        }
+        .bubble-orb:nth-child(2) {
+            background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.35) 25%, rgba(244, 114, 182, 0.55) 70%, rgba(219, 39, 119, 0.85) 100%);
+            box-shadow: inset -6px -6px 16px rgba(255,255,255,0.6), inset 4px 4px 12px rgba(255,255,255,0.9), 0 12px 24px rgba(219, 39, 119, 0.3);
+            animation-delay: -0.9s;
+        }
+        .bubble-orb:nth-child(3) {
+            background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.35) 25%, rgba(251, 191, 36, 0.6) 70%, rgba(217, 119, 6, 0.85) 100%);
+            box-shadow: inset -6px -6px 16px rgba(255,255,255,0.6), inset 4px 4px 12px rgba(255,255,255,0.9), 0 12px 24px rgba(217, 119, 6, 0.3);
+            animation-delay: -1.8s;
+        }
+
+        @keyframes popOut {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.7; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        .animate-pop { animation: popOut 0.35s ease-out forwards; }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            55% { transform: scale(1.08); opacity: 1; }
+            75% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        .animate-bounce-in { animation: bounceIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+        @keyframes wobble {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-10px) rotate(-4deg); }
+            40% { transform: translateX(10px) rotate(4deg); }
+            60% { transform: translateX(-6px) rotate(-2deg); }
+            80% { transform: translateX(6px) rotate(2deg); }
+        }
+        .animate-wobble { animation: wobble 0.45s ease-in-out; }
+
+        @keyframes eggShake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-12deg) scale(1.05); }
+            50% { transform: rotate(12deg) scale(1.08); }
+            75% { transform: rotate(-8deg) scale(1.05); }
+        }
+        .animate-egg-shake { animation: eggShake 0.6s ease-in-out infinite; }
+
+        /* Wooden Clothespin Peg Styling */
+        .wooden-peg {
+            background: linear-gradient(180deg, #FDE68A 0%, #D97706 48%, #B45309 52%, #F59E0B 100%);
+            border: 3px solid #78350F;
+            box-shadow: 0 8px 16px rgba(120, 53, 15, 0.35);
+            position: relative;
+        }
+        .wooden-peg::before {
+            content: '';
+            position: absolute;
+            top: 48%;
+            left: -4px;
+            right: -4px;
+            height: 6px;
+            background: #94A3B8;
+            border: 1px solid #475569;
+            border-radius: 3px;
+        }
+
+        /* Adventure Path Stepping Stones */
+        .map-node-active {
+            box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.6), 0 10px 20px rgba(0,0,0,0.2);
+            animation: floatBob 2.2s ease-in-out infinite;
+        }
+    </style>
+    <meta name="theme-color" content="#0284C7">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <script src="assets/khmer-data.js"></script>
+    <script src="assets/app-common.js"></script>
+</head>
+<body class="flex flex-col items-center justify-between p-2.5 sm:p-4 relative">
+
+    <!-- Decorative Floating Clouds in Sky -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="cloud-1 absolute top-10 left-0 text-6xl opacity-75">☁️</div>
+        <div class="cloud-2 absolute top-28 left-0 text-5xl opacity-60">☁️</div>
+        <div class="cloud-3 absolute top-44 left-0 text-7xl opacity-50">☁️</div>
+    </div>
+
+    <!-- TOP NAVIGATION & REWARDS HUD -->
+    <header class="relative z-10 w-full max-w-3xl flex flex-wrap items-center justify-between gap-2 bg-white/95 backdrop-blur-md rounded-3xl px-3.5 py-2.5 shadow-lg border-4 border-amber-300">
+        <!-- Left: Map / Home & Sticker Album -->
+        <div class="flex items-center gap-2">
+            <a href="index.html" title="ត្រឡប់ទៅទំព័រដើមប្រព័ន្ធ" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold px-2.5 py-1.5 rounded-2xl text-base active:scale-95 transition">⬅️</a>
+            <button id="mapNavBtn" onclick="showMapScreen()" class="hidden btn-3d btn-amber text-amber-950 font-bold px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-sm sm:text-base">
+                <span class="text-lg">🗺️</span>
+                <span class="hidden sm:inline">ផែនទី</span>
+            </button>
+
+            <div id="brandBadge" class="flex items-center gap-2">
+                <span class="text-2xl sm:text-3xl">🐘</span>
+                <div>
+                    <h1 class="font-moul text-sm sm:text-lg text-indigo-900 leading-tight">ផ្សងព្រេងអក្សរខ្មែរ</h1>
+                    <p class="text-[11px] sm:text-xs font-bold text-amber-700">ជាមួយកូនដំរី ឆ្លាតវៃ</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Streak Combo, Stars, Album, Music & SFX -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+            <!-- Streak Multiplier Badge -->
+            <div id="streakBadge" class="hidden items-center gap-1 bg-gradient-to-r from-orange-500 to-red-500 text-white font-black px-2.5 py-1 rounded-2xl shadow animate-bounce">
+                <span class="text-base">🔥</span>
+                <span id="streakText" class="text-xs sm:text-sm">x2</span>
+            </div>
+
+            <!-- Stars Counter -->
+            <div class="flex items-center gap-1 bg-yellow-100 border-2 border-yellow-400 px-2.5 py-1 rounded-2xl shadow-inner">
+                <span class="text-lg sm:text-xl">⭐</span>
+                <span id="starCount" class="font-black text-base sm:text-lg text-amber-800">0</span>
+            </div>
+
+            <!-- Sticker Album Button -->
+            <button onclick="showAlbumScreen()" class="relative bg-pink-100 hover:bg-pink-200 border-2 border-pink-400 text-pink-900 font-bold px-2.5 py-1.5 rounded-2xl flex items-center gap-1 transition active:scale-95">
+                <span class="text-lg sm:text-xl">📔</span>
+                <span class="hidden md:inline text-xs sm:text-sm">សៀវភៅស្ទីគ័រ</span>
+                <span id="albumCountBadge" class="bg-pink-600 text-white text-[11px] font-black px-1.5 py-0.2 rounded-full">0/33</span>
+            </button>
+
+            <!-- Background Music Toggle -->
+            <button id="bgmBtn" onclick="toggleBGM()" title="ភ្លេងកំដរ" class="bg-purple-100 hover:bg-purple-200 border-2 border-purple-300 text-purple-900 p-2 rounded-2xl transition active:scale-95">
+                <span id="bgmIcon" class="text-base sm:text-lg">🎵</span>
+            </button>
+
+            <!-- SFX & Voice Mute Toggle -->
+            <button id="sfxBtn" onclick="toggleMute()" title="សំឡេងអាន" class="bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-900 p-2 rounded-2xl transition active:scale-95">
+                <span id="sfxIcon" class="text-base sm:text-lg">🔊</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 1: INTERACTIVE ADVENTURE MAP (WORLD JOURNEY)       -->
+    <!-- ========================================================= -->
+    <main id="mapScreen" class="relative z-10 w-full max-w-3xl my-auto py-3 flex flex-col items-center animate-bounce-in">
+        
+        <!-- Mascot Welcome Banner -->
+        <div class="w-full bg-white/90 backdrop-blur-md rounded-3xl p-4 sm:p-5 border-4 border-sky-300 shadow-xl mb-4 flex items-center gap-4">
+            <!-- Cute Cambodian Mascot Elephant SVG -->
+            <div class="shrink-0 w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-b from-amber-100 to-orange-200 rounded-full border-4 border-amber-400 flex items-center justify-center shadow-md animate-float">
+                <svg viewBox="0 0 120 120" class="w-16 h-16 sm:w-20 sm:h-20">
+                    <!-- Ears -->
+                    <ellipse cx="26" cy="58" rx="18" ry="24" fill="#93C5FD" stroke="#2563EB" stroke-width="3"/>
+                    <ellipse cx="94" cy="58" rx="18" ry="24" fill="#93C5FD" stroke="#2563EB" stroke-width="3"/>
+                    <!-- Head -->
+                    <circle cx="60" cy="58" r="32" fill="#BFDBFE" stroke="#2563EB" stroke-width="3"/>
+                    <!-- Traditional Cambodian Golden Crown / Kbach -->
+                    <polygon points="44,30 60,12 76,30" fill="#FBBF24" stroke="#B45309" stroke-width="2.5"/>
+                    <circle cx="60" cy="23" r="3" fill="#EF4444"/>
+                    <!-- Eyes -->
+                    <circle cx="48" cy="52" r="4.5" fill="#1E293B"/>
+                    <circle cx="72" cy="52" r="4.5" fill="#1E293B"/>
+                    <circle cx="49.5" cy="50.5" r="1.5" fill="#FFFFFF"/>
+                    <circle cx="73.5" cy="50.5" r="1.5" fill="#FFFFFF"/>
+                    <!-- Rosy Cheeks -->
+                    <ellipse cx="40" cy="62" rx="6" ry="3.5" fill="#F472B6" opacity="0.7"/>
+                    <ellipse cx="80" cy="62" rx="6" ry="3.5" fill="#F472B6" opacity="0.7"/>
+                    <!-- Cute Trunk -->
+                    <path d="M54 64 Q60 88 74 82 Q78 78 72 74 Q64 78 64 64" fill="#93C5FD" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="flex-1">
+                <div class="inline-block bg-emerald-100 text-emerald-800 font-bold text-xs px-3 py-0.5 rounded-full mb-1">
+                    ដំណើរផ្សងព្រេងព្យញ្ជនៈខ្មែរទាំង ៣៣ តួ
+                </div>
+                <h2 class="font-moul text-base sm:text-xl text-indigo-950 leading-snug">
+                    សួស្ដីកូនឆ្លាត! តោះធ្វើដំណើរឆ្លងកាត់កោះទាំង ៤!
+                </h2>
+                <p id="mascotSpeech" class="text-slate-600 text-xs sm:text-sm font-semibold mt-1">
+                    ជ្រើសរើសកោះណាមួយខាងក្រោម ដើម្បីចាប់ផ្ដើមលេង និងភ្ញាស់ពងសត្វចិញ្ចឹម!
+                </p>
+            </div>
+        </div>
+
+        <!-- Mini-Game Mode Selector Pills -->
+        <div class="w-full bg-white/85 rounded-3xl p-3 border-2 border-indigo-200 shadow-md mb-4">
+            <p class="text-center text-xs sm:text-sm font-extrabold text-indigo-950 mb-2">
+                🎮 ជ្រើសរើសរបៀបលេង (Game Mode)៖
+            </p>
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="setPreferredMode('mix')" id="modeBtn-mix" class="mode-pill bg-indigo-600 text-white font-bold py-2 px-2 rounded-2xl text-xs sm:text-sm shadow flex flex-col items-center gap-0.5 border-2 border-indigo-800">
+                    <span class="text-lg">🎲</span>
+                    <span>លេងចម្រុះគ្រប់បែប</span>
+                </button>
+                <button onclick="setPreferredMode('peg')" id="modeBtn-peg" class="mode-pill bg-amber-100 text-amber-900 font-bold py-2 px-2 rounded-2xl text-xs sm:text-sm flex flex-col items-center gap-0.5 border-2 border-amber-300">
+                    <span class="text-lg">📎</span>
+                    <span>ដង្កៀបវេទមន្ត</span>
+                </button>
+                <button onclick="setPreferredMode('bubble')" id="modeBtn-bubble" class="mode-pill bg-sky-100 text-sky-900 font-bold py-2 px-2 rounded-2xl text-xs sm:text-sm flex flex-col items-center gap-0.5 border-2 border-sky-300">
+                    <span class="text-lg">🫧</span>
+                    <span>បាញ់ពពុះអក្សរ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4 ADVENTURE ISLANDS / WORLDS JOURNEY -->
+        <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <!-- World 1: ព្រៃវេទមន្ត (ក - ញ) -->
+            <button onclick="startWorld(0)" class="btn-3d btn-emerald text-white p-4 sm:p-5 rounded-[2rem] text-left border-4 border-emerald-200 relative overflow-hidden group">
+                <div class="flex items-center justify-between">
+                    <span class="bg-black/20 text-xs font-extrabold px-3 py-1 rounded-full">តំបន់ទី ១ • ១០ តួ</span>
+                    <span id="worldProg-0" class="bg-white text-emerald-800 text-xs font-black px-2.5 py-0.5 rounded-full">0/10 ⭐</span>
+                </div>
+                <div class="flex items-center justify-between mt-2">
+                    <div>
+                        <h3 class="font-moul text-lg sm:text-xl">🌲 ព្រៃវេទមន្ត</h3>
+                        <p class="font-bold text-emerald-100 text-sm mt-0.5">ព្យញ្ជនៈ៖ ក ដល់ ញ</p>
+                        <p class="text-xs text-emerald-50 mt-1">កុក, ខ្លា, គោ, ឃ្មុំ, ងាវ...</p>
+                    </div>
+                    <span class="text-5xl group-hover:scale-110 transition-transform">🐯</span>
+                </div>
+            </button>
+
+            <!-- World 2: ភូមិសត្វឆ្លាត (ដ - ន) -->
+            <button onclick="startWorld(1)" class="btn-3d btn-sky text-white p-4 sm:p-5 rounded-[2rem] text-left border-4 border-sky-200 relative overflow-hidden group">
+                <div class="flex items-center justify-between">
+                    <span class="bg-black/20 text-xs font-extrabold px-3 py-1 rounded-full">តំបន់ទី ២ • ១០ តួ</span>
+                    <span id="worldProg-1" class="bg-white text-sky-800 text-xs font-black px-2.5 py-0.5 rounded-full">0/10 ⭐</span>
+                </div>
+                <div class="flex items-center justify-between mt-2">
+                    <div>
+                        <h3 class="font-moul text-lg sm:text-xl">🏡 ភូមិសត្វឆ្លាត</h3>
+                        <p class="font-bold text-sky-100 text-sm mt-0.5">ព្យញ្ជនៈ៖ ដ ដល់ ន</p>
+                        <p class="text-xs text-sky-50 mt-1">ដំរី, ឋានីយ, ត្រី, ថ្ងៃ, នំ...</p>
+                    </div>
+                    <span class="text-5xl group-hover:scale-110 transition-transform">🐘</span>
+                </div>
+            </button>
+
+            <!-- World 3: កោះសមុទ្រខៀវ (ប - វ) -->
+            <button onclick="startWorld(2)" class="btn-3d btn-amber text-white p-4 sm:p-5 rounded-[2rem] text-left border-4 border-amber-200 relative overflow-hidden group">
+                <div class="flex items-center justify-between">
+                    <span class="bg-black/20 text-xs font-extrabold px-3 py-1 rounded-full">តំបន់ទី ៣ • ៩ តួ</span>
+                    <span id="worldProg-2" class="bg-white text-amber-800 text-xs font-black px-2.5 py-0.5 rounded-full">0/9 ⭐</span>
+                </div>
+                <div class="flex items-center justify-between mt-2">
+                    <div>
+                        <h3 class="font-moul text-lg sm:text-xl">🏝️ កោះសមុទ្រខៀវ</h3>
+                        <p class="font-bold text-amber-100 text-sm mt-0.5">ព្យញ្ជនៈ៖ ប ដល់ វ</p>
+                        <p class="text-xs text-amber-50 mt-1">បង្កង, ភ្នំ, មាន់, រុយ, វែក...</p>
+                    </div>
+                    <span class="text-5xl group-hover:scale-110 transition-transform">🦞</span>
+                </div>
+            </button>
+
+            <!-- World 4: ប្រាសាទអក្សរសាស្ត្រ (ស - អ + ជុំវិញ) -->
+            <button onclick="startWorld(3)" class="btn-3d btn-purple text-white p-4 sm:p-5 rounded-[2rem] text-left border-4 border-purple-200 relative overflow-hidden group">
+                <div class="flex items-center justify-between">
+                    <span class="bg-black/20 text-xs font-extrabold px-3 py-1 rounded-full">តំបន់ទី ៤ • ៤ តួ</span>
+                    <span id="worldProg-3" class="bg-white text-purple-800 text-xs font-black px-2.5 py-0.5 rounded-full">0/4 ⭐</span>
+                </div>
+                <div class="flex items-center justify-between mt-2">
+                    <div>
+                        <h3 class="font-moul text-lg sm:text-xl">🏯 ប្រាសាទអក្សរសាស្ត្រ</h3>
+                        <p class="font-bold text-purple-100 text-sm mt-0.5">ព្យញ្ជនៈ៖ ស ដល់ អ</p>
+                        <p class="text-xs text-purple-50 mt-1">សេះ, ហាល, ឡាន, អណ្ដើក</p>
+                    </div>
+                    <span class="text-5xl group-hover:scale-110 transition-transform">🐢</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- Grand Adventure All 33 Consonants -->
+        <button onclick="startWorld(4)" class="btn-3d btn-pink w-full text-white p-4 sm:p-5 rounded-[2rem] flex items-center justify-center gap-4 border-4 border-pink-200 shadow-xl">
+            <span class="text-4xl animate-bounce">👑</span>
+            <div class="text-left">
+                <h3 class="font-moul text-base sm:text-xl">ផ្សងព្រេងធំ៖ ព្យញ្ជនៈទាំង ៣៣ តួ (ក - អ)</h3>
+                <p class="text-pink-100 text-xs sm:text-sm font-bold">ប្រមូលស្ទីគ័រ និងកំណប់ឱ្យបានគ្រប់ទាំងអស់!</p>
+            </div>
+        </button>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 2: ACTIVE INTERACTIVE MINI-GAMES                   -->
+    <!-- ========================================================= -->
+    <section id="gameScreen" class="hidden relative z-10 w-full max-w-2xl my-auto flex flex-col items-center gap-3">
+        
+        <!-- Top Stepping Stones Journey Bar + Mystery Egg Gauge -->
+        <div class="w-full bg-white/95 rounded-3xl p-3 shadow-md border-2 border-indigo-200">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-indigo-950 mb-1.5 px-1">
+                <span id="worldTitleLabel" class="flex items-center gap-1.5">🌲 ព្រៃវេទមន្ត</span>
+                <div class="flex items-center gap-2">
+                    <span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-300">
+                        🥚 ពងកំណប់៖ <span id="eggCounterText">0/3</span>
+                    </span>
+                    <span id="stepCounterText" class="text-indigo-700">១/១០</span>
+                </div>
+            </div>
+            <!-- Stepping Stones Track with Moving Elephant -->
+            <div class="relative w-full bg-emerald-100 h-5 rounded-full overflow-hidden border border-emerald-300 p-0.5">
+                <div id="journeyProgressBar" class="bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 h-full rounded-full transition-all duration-500 flex items-center justify-end pr-1" style="width: 10%">
+                    <span class="text-xs leading-none">🐘</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Central Interactive Stage Card -->
+        <div id="stageCard" class="w-full bg-white/95 rounded-[2.5rem] p-4 sm:p-6 border-4 border-amber-300 shadow-2xl flex flex-col items-center relative">
+            
+            <!-- Mode Badge + Audio & Hint Controls -->
+            <div class="w-full flex items-center justify-between gap-2 mb-2">
+                <span id="activeModeBadge" class="bg-indigo-100 text-indigo-800 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full border border-indigo-300">
+                    📎 ដង្កៀបវេទមន្ត
+                </span>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="speakCurrentPrompt()" class="bg-sky-100 hover:bg-sky-200 active:scale-95 text-sky-900 font-bold px-3 py-1.5 rounded-2xl border-2 border-sky-300 flex items-center gap-1 text-xs sm:text-sm shadow-sm">
+                        <span class="text-base">🗣️</span>
+                        <span>ស្ដាប់ម្ដងទៀត</span>
+                    </button>
+
+                    <button onclick="toggleBlindMode()" id="blindModeBtn" class="bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 font-bold px-3 py-1.5 rounded-2xl border-2 border-amber-300 flex items-center gap-1 text-xs sm:text-sm">
+                        <span id="blindIcon">👁️</span>
+                        <span id="blindText" class="hidden sm:inline">លាក់អក្សរ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Visual Picture & Word Target -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 my-2 w-full">
+                <!-- Picture Bubble -->
+                <div onclick="speakCurrentPrompt()" class="cursor-pointer w-32 h-32 sm:w-40 sm:h-40 bg-gradient-to-b from-amber-50 to-orange-100 rounded-full border-4 border-amber-300 shadow-inner flex items-center justify-center animate-float shrink-0">
+                    <div id="targetVisual" class="text-[5.5rem] sm:text-[6.8rem] leading-none flex items-center justify-center">
+                        🐯
+                    </div>
+                </div>
+
+                <!-- Word & Peg Slot -->
+                <div class="flex flex-col items-center sm:items-start text-center sm:text-left">
+                    <div id="targetWordDisplay" class="font-battambang font-black text-4xl sm:text-5xl text-slate-800 tracking-wide bg-slate-50 px-5 py-2.5 rounded-3xl border-2 border-slate-200 shadow-inner">
+                        <!-- Highlighted word injected here -->
+                    </div>
+                    <p id="stagePromptText" class="text-slate-600 font-bold text-xs sm:text-sm mt-2">
+                        តើរូបនេះផ្ដើមដោយព្យញ្ជនៈអ្វី?
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feedback Message Pill -->
+            <div id="feedbackPill" class="hidden mt-2 px-5 py-2 rounded-2xl font-extrabold text-sm sm:text-base text-center animate-bounce-in"></div>
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- INTERACTIVE GAMEPLAY ARENA (SWITCHES BY MINI-GAME)    -->
+        <!-- ===================================================== -->
+        <div id="arenaContainer" class="w-full min-h-[155px] flex flex-col items-center justify-center">
+            <!-- Mode 1: Wooden Pegs OR Mode 2: Floating Bubbles rendered here -->
+        </div>
+
+        <!-- Next Button (Appears on correct answer) -->
+        <div class="h-14 flex items-center justify-center">
+            <button id="nextStepBtn" onclick="advanceStep()" class="hidden btn-3d btn-emerald text-white font-moul text-base sm:text-xl px-8 py-3 rounded-3xl flex items-center gap-2 animate-bounce-in">
+                <span>បន្តដំណើរទៅមុខ</span>
+                <span class="text-2xl">🚀</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 3: MYSTERY EGG HATCHING MODAL (EVERY 3 CORRECT!)   -->
+    <!-- ========================================================= -->
+    <div id="eggModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-amber-50 to-white rounded-[2.5rem] p-6 sm:p-8 max-w-sm w-full text-center border-4 border-amber-400 shadow-2xl animate-bounce-in">
+            <span class="bg-pink-500 text-white font-black text-xs px-4 py-1 rounded-full uppercase">រង្វាន់ពិសេស!</span>
+            <h3 class="font-moul text-xl sm:text-2xl text-indigo-950 mt-2">ពងកំណប់កំពុងញាស់!</h3>
+            <p id="eggHintText" class="text-slate-600 font-bold text-sm mt-1">ចុចលើពងមាស ៣ ដង ដើម្បីបើកមើលស្ទីគ័រថ្មី!</p>
+
+            <!-- Interactive Egg / Hatched Sticker -->
+            <button id="eggTapTarget" onclick="tapMysteryEgg()" class="my-5 w-40 h-40 mx-auto bg-amber-100 rounded-full border-4 border-amber-300 flex items-center justify-center shadow-inner cursor-pointer active:scale-90 transition">
+                <span id="eggEmoji" class="text-8xl animate-egg-shake">🥚</span>
+            </button>
+
+            <div id="eggRewardInfo" class="hidden mb-4">
+                <p class="font-moul text-lg text-pink-600" id="hatchedName">កុក (ក)</p>
+                <p class="text-xs font-bold text-emerald-700 mt-1">បានបញ្ចូលទៅក្នុងសៀវភៅស្ទីគ័ររបស់កូនហើយ! 🎉</p>
+            </div>
+
+            <button id="closeEggBtn" onclick="closeEggModal()" class="hidden btn-3d btn-emerald w-full text-white font-moul text-base py-3 rounded-2xl">
+                បន្តលេងទៀត ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 4: MY STICKER & PET ALBUM (សៀវភៅស្ទីគ័ររបស់ខ្ញុំ)   -->
+    <!-- ========================================================= -->
+    <section id="albumScreen" class="hidden relative z-10 w-full max-w-4xl my-auto py-3 flex flex-col items-center animate-bounce-in">
+        <div class="w-full bg-white/95 rounded-[2.5rem] p-4 sm:p-6 shadow-2xl border-4 border-pink-300">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 border-b-2 border-pink-100 pb-3">
+                <div>
+                    <h2 class="font-moul text-lg sm:text-2xl text-pink-600">📔 សៀវភៅស្ទីគ័ររបស់ខ្ញុំ</h2>
+                    <p class="text-slate-600 text-xs sm:text-sm font-bold">ចុចលើស្ទីគ័រដែលដោះសោរួច ដើម្បីស្ដាប់សំឡេងអាន!</p>
+                </div>
+                <button onclick="showMapScreen()" class="btn-3d btn-amber text-amber-950 font-bold px-4 py-2 rounded-2xl text-sm">
+                    ត្រឡប់ទៅផែនទី 🗺️
+                </button>
+            </div>
+
+            <div id="albumGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2.5 sm:gap-3 max-h-[64vh] overflow-y-auto p-1">
+                <!-- 33 Sticker Cards populated via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 5: WORLD VICTORY CELEBRATION                       -->
+    <!-- ========================================================= -->
+    <section id="victoryScreen" class="hidden relative z-10 w-full max-w-md my-auto py-4 flex flex-col items-center animate-bounce-in">
+        <div class="bg-white rounded-[2.5rem] p-6 sm:p-8 text-center border-4 border-amber-400 shadow-2xl w-full">
+            <div class="text-7xl mb-2 animate-bounce">🏆</div>
+            <h2 class="font-moul text-2xl sm:text-3xl text-amber-600">ជោគជ័យដ៏អស្ចារ្យ!</h2>
+            <p id="victoryWorldName" class="font-bold text-indigo-900 text-base mt-1">បានបញ្ចប់ ព្រៃវេទមន្ត</p>
+            <p class="text-slate-600 text-sm font-semibold mt-2">
+                កូនពិតជាពូកែ និងឆ្លាតវៃមែនទែន!
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 my-5">
+                <div class="bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-3">
+                    <p class="text-xs font-bold text-amber-800">ផ្កាយសរុប</p>
+                    <p id="vicStars" class="font-black text-3xl text-amber-600 mt-1">0 ⭐</p>
+                </div>
+                <div class="bg-pink-50 border-2 border-pink-300 rounded-2xl p-3">
+                    <p class="text-xs font-bold text-pink-800">ស្ទីគ័រប្រមូលបាន</p>
+                    <p id="vicStickers" class="font-black text-3xl text-pink-600 mt-1">0/33 📔</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <button onclick="replayWorld()" class="btn-3d btn-sky text-white font-moul text-base py-3.5 rounded-2xl">
+                    លេងតំបន់នេះម្ដងទៀត 🔄
+                </button>
+                <button onclick="showMapScreen()" class="btn-3d btn-amber text-amber-950 font-moul text-base py-3.5 rounded-2xl">
+                    បន្តទៅតំបន់ផ្សេងទៀត 🗺️
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // ==========================================
+        // ផ្សងព្រេងអក្សរខ្មែរ — ប្រើទិន្នន័យ & សំឡេងរួម (assets/*.js)
+        // ==========================================
+        const { toKhmerNum, shuffle, tone: playTone, Progress, Voice } = App;
+        const P = KHMER_PHRASES;
+        const KHMER_ALPHABET = KHMER_DATA;
+
+        const WORLDS = [
+            { id: 0, name: '🌲 ព្រៃវេទមន្ត (ក - ញ)', start: 0, end: 10 },
+            { id: 1, name: '🏡 ភូមិសត្វឆ្លាត (ដ - ន)', start: 10, end: 20 },
+            { id: 2, name: '🏝️ កោះសមុទ្រខៀវ (ប - វ)', start: 20, end: 29 },
+            { id: 3, name: '🏯 ប្រាសាទអក្សរសាស្ត្រ (ស - អ)', start: 29, end: 33 },
+            { id: 4, name: '👑 ផ្សងព្រេងទាំង ៣៣ តួ', start: 0, end: 33 }
+        ];
+
+        // ---------- State ----------
+        let streak = 0;
+        let eggProgress = 0;          // hatch every 3 correct answers
+        let preferredMode = 'mix';
+        let currentActiveMode = 'peg';
+        let activeWorldId = 0;
+        let questionQueue = [];
+        let qIndex = 0;
+        let isAnswered = false;
+        let isBlindMode = false;
+        let eggTaps = 0;
+        let pendingEggSticker = null;
+        let isBgmPlaying = false;
+        let bgmInterval = null;
+
+        // ---------- Sound effects ----------
+        function sfxWoodClip() { playTone(320, 'triangle', 0.06, 0, 0.25, 140); playTone(680, 'sine', 0.05, 0.03, 0.2); }
+        function sfxBubblePop() { playTone(380, 'sine', 0.12, 0, 0.28, 920); }
+        function sfxSuccess() {
+            playTone(523.25, 'triangle', 0.15, 0, 0.2);
+            playTone(659.25, 'triangle', 0.15, 0.09, 0.2);
+            playTone(783.99, 'triangle', 0.15, 0.18, 0.2);
+            playTone(1046.50, 'triangle', 0.3, 0.27, 0.24);
+        }
+        function sfxWobble() { playTone(250, 'sine', 0.16, 0, 0.18, 190); playTone(210, 'sine', 0.22, 0.14, 0.18, 160); }
+        function sfxEggCrack() { playTone(440, 'square', 0.07, 0, 0.12, 600); }
+        function sfxVictory() {
+            const notes = [523.25, 659.25, 783.99, 1046.5, 880, 1046.5];
+            const times = [0, 0.11, 0.22, 0.33, 0.48, 0.62];
+            notes.forEach((n, i) => playTone(n, 'triangle', 0.25, times[i], 0.25));
+        }
+
+        // Background music: soft pentatonic loop, automatically silent while the Khmer voice speaks
+        function toggleBGM() {
+            isBgmPlaying = !isBgmPlaying;
+            const btn = document.getElementById('bgmBtn');
+            document.getElementById('bgmIcon').textContent = isBgmPlaying ? '🎶' : '🎵';
+            btn.classList.toggle('bg-purple-300', isBgmPlaying);
+            btn.classList.toggle('ring-2', isBgmPlaying);
+            btn.classList.toggle('ring-purple-500', isBgmPlaying);
+            if (isBgmPlaying) startBgmLoop(); else stopBgmLoop();
+        }
+        function startBgmLoop() {
+            stopBgmLoop();
+            const melody = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33];
+            let step = 0;
+            bgmInterval = setInterval(() => {
+                if (!isBgmPlaying || Voice.speaking) return;
+                playTone(melody[step % melody.length], 'sine', 0.28, 0, 0.04);
+                step++;
+            }, 480);
+        }
+        function stopBgmLoop() { if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; } }
+
+        function toggleMute() {
+            Progress.setMuted(!Progress.muted);
+            document.getElementById('sfxIcon').textContent = Progress.muted ? '🔇' : '🔊';
+            if (!Progress.muted) sfxWoodClip();
+        }
+
+        // ---------- Voice ----------
+        function speakCurrentPrompt() {
+            const item = questionQueue[qIndex];
+            if (!item) return;
+            if (isBlindMode && !isAnswered) Voice.say(item.word);
+            else Voice.say([item.letter, item.word]);
+        }
+
+        // ---------- Navigation ----------
+        function setPreferredMode(mode) {
+            sfxWoodClip();
+            preferredMode = mode;
+            document.querySelectorAll('.mode-pill').forEach(el =>
+                el.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-800', 'shadow'));
+            document.getElementById(`modeBtn-${mode}`).classList.add('bg-indigo-600', 'text-white', 'border-indigo-800', 'shadow');
+        }
+
+        function hideAllScreens() {
+            ['mapScreen', 'gameScreen', 'albumScreen', 'victoryScreen'].forEach(id =>
+                document.getElementById(id).classList.add('hidden'));
+        }
+
+        function stickerCount() { return KHMER_ALPHABET.filter(i => Progress.hasSticker(i.letter)).length; }
+
+        function updateHUD() {
+            document.getElementById('starCount').textContent = Progress.stars;
+            document.getElementById('albumCountBadge').textContent = `${stickerCount()}/33`;
+
+            const streakBadge = document.getElementById('streakBadge');
+            if (streak >= 2) {
+                streakBadge.classList.remove('hidden');
+                streakBadge.classList.add('flex');
+                document.getElementById('streakText').textContent = `x${streak}`;
+            } else {
+                streakBadge.classList.add('hidden');
+                streakBadge.classList.remove('flex');
+            }
+
+            WORLDS.slice(0, 4).forEach(w => {
+                const slice = KHMER_ALPHABET.slice(w.start, w.end);
+                const count = slice.filter(item => Progress.hasSticker(item.letter)).length;
+                const el = document.getElementById(`worldProg-${w.id}`);
+                if (el) el.textContent = `${count}/${slice.length} ⭐`;
+            });
+        }
+
+        function showMapScreen() {
+            sfxWoodClip();
+            Voice.stop();
+            hideAllScreens();
+            updateHUD();
+            document.getElementById('mapScreen').classList.remove('hidden');
+            document.getElementById('mapNavBtn').classList.add('hidden');
+        }
+
+        function showAlbumScreen() {
+            sfxWoodClip();
+            Voice.stop();
+            hideAllScreens();
+            updateHUD();
+            document.getElementById('albumScreen').classList.remove('hidden');
+            document.getElementById('mapNavBtn').classList.remove('hidden');
+
+            const grid = document.getElementById('albumGrid');
+            grid.innerHTML = '';
+            KHMER_ALPHABET.forEach(item => {
+                const card = document.createElement('button');
+                if (Progress.hasSticker(item.letter)) {
+                    card.className = "bg-gradient-to-b from-amber-50 to-white hover:from-amber-100 border-[3px] border-amber-400 rounded-3xl p-3 flex flex-col items-center justify-between shadow-md active:scale-95 transition";
+                    card.onclick = () => Voice.say([item.letter, item.word]);
+                    card.innerHTML = `
+                        <div class="w-full flex justify-between items-center">
+                            <span class="font-moul text-xl sm:text-2xl text-pink-600">${item.letter}</span>
+                            <span class="text-xs">⭐</span>
+                        </div>
+                        <div class="my-1 text-4xl sm:text-5xl h-14 flex items-center justify-center [&_svg]:w-14 [&_svg]:h-14">${item.visual}</div>
+                        <span class="font-battambang font-black text-sm sm:text-base text-slate-800">${item.word}</span>
+                    `;
+                } else {
+                    card.className = "bg-slate-100 border-2 border-dashed border-slate-300 rounded-3xl p-3 flex flex-col items-center justify-between opacity-65 cursor-not-allowed";
+                    card.innerHTML = `
+                        <span class="font-moul text-xl text-slate-400">${item.letter}</span>
+                        <div class="my-1 text-4xl h-14 flex items-center justify-center">🥚</div>
+                        <span class="font-bold text-xs text-slate-400">មិនទាន់បើក</span>
+                    `;
+                }
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleBlindMode() {
+            sfxWoodClip();
+            isBlindMode = !isBlindMode;
+            document.getElementById('blindIcon').textContent = isBlindMode ? '🙈' : '👁️';
+            document.getElementById('blindText').textContent = isBlindMode ? 'បង្ហាញអក្សរ' : 'លាក់អក្សរ';
+            renderTargetWord();
+        }
+
+        // ---------- World & mini-games ----------
+        function startWorld(worldId) {
+            sfxWoodClip();
+            activeWorldId = worldId;
+            const w = WORLDS[worldId];
+            questionQueue = shuffle(KHMER_ALPHABET.slice(w.start, w.end));
+            qIndex = 0;
+
+            hideAllScreens();
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('mapNavBtn').classList.remove('hidden');
+            document.getElementById('worldTitleLabel').textContent = w.name;
+            loadStep();
+        }
+
+        function replayWorld() { startWorld(activeWorldId); }
+
+        function renderTargetWord() {
+            const item = questionQueue[qIndex];
+            if (!item) return;
+            const el = document.getElementById('targetWordDisplay');
+            if (isAnswered) {
+                el.innerHTML = `<span class="text-rose-600 bg-amber-100 px-2.5 py-0.5 rounded-2xl border-2 border-amber-400">${item.letter}</span><span>${item.rest}</span>`;
+            } else if (isBlindMode) {
+                el.innerHTML = `<span class="text-slate-300 tracking-widest">? ? ?</span>`;
+            } else {
+                el.innerHTML = `<span class="text-rose-600 bg-rose-50 px-2 rounded-xl border-2 border-rose-200">${item.letter}</span><span>${item.rest}</span>`;
+            }
+        }
+
+        function loadStep() {
+            isAnswered = false;
+            const item = questionQueue[qIndex];
+            const total = questionQueue.length;
+
+            document.getElementById('stepCounterText').textContent = `${toKhmerNum(qIndex + 1)}/${toKhmerNum(total)}`;
+            document.getElementById('eggCounterText').textContent = `${toKhmerNum(eggProgress)}/៣`;
+            document.getElementById('journeyProgressBar').style.width = `${Math.max(12, Math.round(((qIndex + 1) / total) * 100))}%`;
+
+            currentActiveMode = preferredMode === 'mix' ? (qIndex % 2 === 0 ? 'peg' : 'bubble') : preferredMode;
+
+            const modeBadge = document.getElementById('activeModeBadge');
+            const promptText = document.getElementById('stagePromptText');
+            if (currentActiveMode === 'peg') {
+                modeBadge.textContent = '📎 ដង្កៀបឈើវេទមន្ត';
+                modeBadge.className = 'bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full border border-amber-300';
+                promptText.textContent = 'ចុចលើដង្កៀបឈើ ដែលមានព្យញ្ជនៈត្រូវនឹងរូបភាព!';
+            } else {
+                modeBadge.textContent = '🫧 បាញ់ពពុះអក្សរ';
+                modeBadge.className = 'bg-sky-100 text-sky-900 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full border border-sky-300';
+                promptText.textContent = 'ចុចបំបែកពពុះអណ្ដែត ដែលមានព្យញ្ជនៈត្រឹមត្រូវ!';
+            }
+
+            document.getElementById('targetVisual').innerHTML = item.visual;
+            renderTargetWord();
+            document.getElementById('feedbackPill').classList.add('hidden');
+            document.getElementById('nextStepBtn').classList.add('hidden');
+
+            const chosen = shuffle(item.distractors.filter(d => d !== item.letter)).slice(0, 2);
+            renderArena(shuffle([item.letter, ...chosen]), item);
+
+            if (isBlindMode) Voice.say(item.word, { delay: 300 });
+            else Voice.say([item.letter, item.word], { delay: 300 });
+            const next = questionQueue[qIndex + 1];
+            if (next) Voice.preload([next.letter, next.word]);
+        }
+
+        function renderArena(options, item) {
+            const arena = document.getElementById('arenaContainer');
+            arena.innerHTML = '';
+            if (currentActiveMode === 'peg') {
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-3 gap-4 sm:gap-7 w-full max-w-md px-2';
+                options.forEach(char => {
+                    const peg = document.createElement('button');
+                    peg.className = 'wooden-peg btn-3d rounded-3xl py-5 sm:py-6 flex flex-col items-center justify-center cursor-pointer hover:scale-105 transition-transform';
+                    peg.innerHTML = `
+                        <span class="text-[11px] font-extrabold text-amber-950/70 mb-1">📎 កៀប</span>
+                        <span class="font-moul text-4xl sm:text-5xl text-white drop-shadow-[0_2px_2px_rgba(120,53,15,0.8)]">${char}</span>
+                    `;
+                    peg.onclick = () => submitChoice(char, peg, item);
+                    grid.appendChild(peg);
+                });
+                arena.appendChild(grid);
+            } else {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-around gap-3 sm:gap-6 w-full max-w-lg py-2';
+                options.forEach(char => {
+                    const bubble = document.createElement('button');
+                    bubble.className = 'bubble-orb w-28 h-28 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform';
+                    bubble.innerHTML = `
+                        <span class="font-moul text-4xl sm:text-5xl text-indigo-950 drop-shadow-sm">${char}</span>
+                        <span class="text-[11px] font-extrabold text-indigo-900/70 mt-1">បំបែកពពុះ</span>
+                    `;
+                    bubble.onclick = () => submitChoice(char, bubble, item);
+                    row.appendChild(bubble);
+                });
+                arena.appendChild(row);
+            }
+        }
+
+        function submitChoice(pickedChar, btnEl, item) {
+            if (isAnswered) return;
+            const feedback = document.getElementById('feedbackPill');
+            const stageCard = document.getElementById('stageCard');
+
+            if (pickedChar === item.letter) {
+                isAnswered = true;
+                streak += 1;
+                const earnedStars = streak >= 3 ? 2 : 1;
+                Progress.addStars(earnedStars);
+                Progress.addSticker(item.letter);
+                eggProgress += 1;
+
+                if (currentActiveMode === 'bubble') sfxBubblePop(); else sfxWoodClip();
+                setTimeout(sfxSuccess, 120);
+                Voice.say([App.randomPraise(), item.letter, item.word], { delay: 750 });
+
+                updateHUD();
+                document.getElementById('eggCounterText').textContent = `${toKhmerNum(Math.min(eggProgress, 3))}/៣`;
+                renderTargetWord();
+
+                document.querySelectorAll('#arenaContainer button').forEach(b => {
+                    b.disabled = true;
+                    if (b === btnEl) {
+                        b.className = 'btn-3d btn-emerald text-white rounded-3xl py-5 px-6 flex flex-col items-center justify-center border-4 border-yellow-300 scale-110 shadow-xl';
+                        b.innerHTML = `<span class="font-moul text-4xl sm:text-5xl">${pickedChar}</span><span class="text-xs font-extrabold mt-1">✅ ត្រូវហើយ!</span>`;
+                    } else {
+                        b.classList.add('opacity-35', 'scale-90');
+                    }
+                });
+
+                feedback.textContent = `🎉 អស្ចារ្យណាស់! (${item.letter} - ${item.word}) +${earnedStars} ⭐`;
+                feedback.className = 'mt-2 px-5 py-2 rounded-2xl font-extrabold text-sm sm:text-base text-center bg-emerald-100 text-emerald-900 border-2 border-emerald-400 animate-bounce-in';
+
+                if (typeof confetti === 'function') confetti({ particleCount: 55, spread: 65, origin: { y: 0.65 } });
+
+                if (eggProgress >= 3) {
+                    eggProgress = 0;
+                    // open the egg after the voice has finished
+                    setTimeout(() => openEggModal(item), 2600);
+                } else {
+                    document.getElementById('nextStepBtn').classList.remove('hidden');
+                }
+            } else {
+                streak = 0;
+                updateHUD();
+                sfxWobble();
+                Voice.say(P.tryAgain, { delay: 400 });
+
+                stageCard.classList.remove('animate-wobble');
+                void stageCard.offsetWidth;
+                stageCard.classList.add('animate-wobble');
+
+                btnEl.disabled = true;
+                if (currentActiveMode === 'bubble') btnEl.classList.add('animate-pop');
+                else btnEl.classList.add('opacity-40', 'grayscale');
+
+                feedback.textContent = '😅 មិនទាន់ត្រូវទេកូន! សូមសាកល្បងជ្រើសរើសម្ដងទៀត 💪';
+                feedback.className = 'mt-2 px-5 py-2 rounded-2xl font-extrabold text-xs sm:text-sm text-center bg-rose-100 text-rose-800 border-2 border-rose-300 animate-bounce-in';
+            }
+        }
+
+        function advanceStep() {
+            sfxWoodClip();
+            qIndex += 1;
+            if (qIndex < questionQueue.length) loadStep();
+            else showVictoryScreen();
+        }
+
+        // ---------- Mystery egg ----------
+        function openEggModal(recentItem) {
+            eggTaps = 0;
+            const lockedPool = KHMER_ALPHABET.filter(x => !Progress.hasSticker(x.letter));
+            pendingEggSticker = lockedPool.length > 0
+                ? lockedPool[Math.floor(Math.random() * lockedPool.length)]
+                : recentItem;
+            Progress.addSticker(pendingEggSticker.letter);
+            updateHUD();
+            Voice.preload([P.newSticker, pendingEggSticker.letter, pendingEggSticker.word]);
+
+            const eggEl = document.getElementById('eggEmoji');
+            eggEl.innerHTML = '🥚';
+            eggEl.className = 'text-8xl animate-egg-shake';
+            document.getElementById('eggHintText').textContent = 'ចុចលើពងមាស ៣ ដង ដើម្បីភ្ញាស់កំណប់!';
+            document.getElementById('eggRewardInfo').classList.add('hidden');
+            document.getElementById('closeEggBtn').classList.add('hidden');
+            document.getElementById('eggModal').classList.remove('hidden');
+        }
+
+        function tapMysteryEgg() {
+            if (eggTaps >= 3) return;
+            eggTaps += 1;
+            sfxEggCrack();
+            if (eggTaps < 3) {
+                document.getElementById('eggHintText').textContent = `ចុច ${toKhmerNum(3 - eggTaps)} ដងទៀត! 🐣`;
+                return;
+            }
+            sfxVictory();
+            const eggEl = document.getElementById('eggEmoji');
+            eggEl.className = 'text-7xl flex items-center justify-center animate-bounce-in';
+            eggEl.innerHTML = pendingEggSticker.visual;
+            document.getElementById('eggHintText').textContent = 'អបអរសាទរ! កូនទទួលបានស្ទីគ័រថ្មី!';
+            document.getElementById('hatchedName').textContent = `${pendingEggSticker.letter} - ${pendingEggSticker.word}`;
+            document.getElementById('eggRewardInfo').classList.remove('hidden');
+            document.getElementById('closeEggBtn').classList.remove('hidden');
+            Voice.say([P.newSticker, pendingEggSticker.letter, pendingEggSticker.word], { delay: 900 });
+            if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 80, origin: { y: 0.5 } });
+        }
+
+        function closeEggModal() {
+            sfxWoodClip();
+            document.getElementById('eggModal').classList.add('hidden');
+            document.getElementById('nextStepBtn').classList.remove('hidden');
+        }
+
+        function showVictoryScreen() {
+            hideAllScreens();
+            updateHUD();
+            document.getElementById('victoryWorldName').textContent = `បានបញ្ចប់៖ ${WORLDS[activeWorldId].name}`;
+            document.getElementById('vicStars').textContent = `${Progress.stars} ⭐`;
+            document.getElementById('vicStickers').textContent = `${stickerCount()}/33 📔`;
+            document.getElementById('victoryScreen').classList.remove('hidden');
+            sfxVictory();
+            Voice.say(P.victory, { delay: 900 });
+            if (typeof confetti === 'function') confetti({ particleCount: 130, spread: 100, origin: { y: 0.55 } });
+        }
+
+        document.getElementById('sfxIcon').textContent = Progress.muted ? '🔇' : '🔊';
+        updateHUD();
+    </script>
+</body>
+</html>
