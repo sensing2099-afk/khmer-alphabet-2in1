@@ -31,6 +31,10 @@
         .app-card:active { top: 6px; }
         .card-green { background: linear-gradient(160deg, #34D399 0%, #0D9488 100%); box-shadow: 0 8px 0 #065F46, 0 14px 24px rgba(13,148,136,.3); }
         .card-sky   { background: linear-gradient(160deg, #38BDF8 0%, #4F46E5 100%); box-shadow: 0 8px 0 #312E81, 0 14px 24px rgba(79,70,229,.3); }
+        .card-blue  { background: linear-gradient(160deg, #60A5FA 0%, #1D4ED8 100%); box-shadow: 0 8px 0 #1E3A8A, 0 14px 24px rgba(29,78,216,.3); }
+        .card-pink  { background: linear-gradient(160deg, #F472B6 0%, #BE185D 100%); box-shadow: 0 8px 0 #831843, 0 14px 24px rgba(190,24,93,.3); }
+        .card-blue:active { box-shadow: 0 2px 0 #1E3A8A; }
+        .card-pink:active { box-shadow: 0 2px 0 #831843; }
         .card-green:active { box-shadow: 0 2px 0 #065F46; }
         .card-sky:active   { box-shadow: 0 2px 0 #312E81; }
         @keyframes floatBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
@@ -44,7 +48,7 @@
             <span class="text-2xl sm:text-3xl">🇰🇭</span>
             <div>
                 <h1 class="font-moul text-sm sm:text-lg text-indigo-900 leading-tight">ប្រព័ន្ធរៀនព្យញ្ជនៈខ្មែរ</h1>
-                <p class="text-[11px] sm:text-xs font-bold text-amber-700">ល្បែង ២ ក្នុង ១ • ព្យញ្ជនៈ ៣៣ តួ</p>
+                <p class="text-[11px] sm:text-xs font-bold text-amber-700">ល្បែង ២ + សៀវភៅ ២ • ខ្មែរ & English</p>
             </div>
         </div>
         <div class="flex items-center gap-2">
@@ -69,11 +73,11 @@
             <button onclick="App.Voice.say(KHMER_PHRASES.welcome)" class="shrink-0 w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-b from-amber-100 to-orange-200 rounded-full border-4 border-amber-400 flex items-center justify-center shadow animate-float text-5xl" title="ចុចស្ដាប់">🐘</button>
             <div>
                 <h2 class="font-moul text-base sm:text-xl text-pink-600 leading-relaxed">សួស្ដីកូនឆ្លាត! តោះរៀនព្យញ្ជនៈខ្មែរ!</h2>
-                <p class="text-slate-600 text-xs sm:text-sm font-semibold mt-1">ជ្រើសរើសល្បែងមួយខាងក្រោម។ ផ្កាយ និងស្ទីគ័រ ត្រូវបានរក្សាទុករួមគ្នាសម្រាប់ល្បែងទាំងពីរ។</p>
+                <p class="text-slate-600 text-xs sm:text-sm font-semibold mt-1">ជ្រើសរើសល្បែង ឬសៀវភៅខាងក្រោម។ ផ្កាយ ត្រូវបានរក្សាទុករួមគ្នាសម្រាប់គ្រប់ផ្នែក។</p>
             </div>
         </section>
 
-        <!-- Two apps -->
+        <!-- Apps -->
         <section class="w-full grid grid-cols-1 sm:grid-cols-2 gap-5">
             <a href="peg.html" class="app-card card-green text-white rounded-[2rem] p-5 border-4 border-emerald-200 flex flex-col gap-3">
                 <div class="flex items-center justify-between">
@@ -92,6 +96,24 @@
                 <h3 class="font-moul text-lg sm:text-xl leading-relaxed">ផ្សងព្រេងអក្សរខ្មែរ</h3>
                 <p class="text-sky-50 text-sm font-semibold">ធ្វើដំណើរឆ្លងកាត់ ៤ តំបន់ ដង្កៀបវេទមន្ត បាញ់ពពុះ ភ្ញាស់ពង និងប្រមូលស្ទីគ័រ។</p>
                 <span class="mt-auto self-start bg-white text-indigo-800 font-black px-4 py-2 rounded-2xl text-sm">ចាប់ផ្ដើមដំណើរ ▶</span>
+            </a>
+            <a href="khmer-book.html" class="app-card card-blue text-white rounded-[2rem] p-5 border-4 border-blue-200 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="bg-black/20 text-xs font-extrabold px-3 py-1 rounded-full">សៀវភៅទី ១</span>
+                    <span class="text-5xl">📗</span>
+                </div>
+                <h3 class="font-moul text-lg sm:text-xl leading-relaxed">សៀវភៅជំនួយភាសាខ្មែរ ថ្នាក់ទី១</h3>
+                <p class="text-blue-50 text-sm font-semibold">ផ្សំព្យញ្ជនៈនឹងស្រៈទាំង ២៣ ហាត់សរសេរតួអក្សរ អានអត្ថបទខ្លី និងលំហាត់រកអក្សរ។</p>
+                <span class="mt-auto self-start bg-white text-blue-800 font-black px-4 py-2 rounded-2xl text-sm">បើកសៀវភៅ ▶</span>
+            </a>
+            <a href="english.html" class="app-card card-pink text-white rounded-[2rem] p-5 border-4 border-pink-200 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="bg-black/20 text-xs font-extrabold px-3 py-1 rounded-full">សៀវភៅទី ២</span>
+                    <span class="text-5xl">📘</span>
+                </div>
+                <h3 class="font-moul text-lg sm:text-xl leading-relaxed">ភាសាអង់គ្លេស ថ្នាក់ទី១</h3>
+                <p class="text-pink-50 text-sm font-semibold">English A–Z, លេខ ១–២០, ថ្ងៃ ខែ រដូវ, ពណ៌, អាកាសធាតុ, គ្រួសារ និងល្បែង ABC Bingo។</p>
+                <span class="mt-auto self-start bg-white text-pink-700 font-black px-4 py-2 rounded-2xl text-sm">Open book ▶</span>
             </a>
         </section>
 

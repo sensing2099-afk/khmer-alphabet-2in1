@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>English Grade 1 • ភាសាអង់គ្លេស ថ្នាក់ទី១</title>
+    <meta name="theme-color" content="#DB2777">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&family=Fredoka:wght@500;700&family=Moul&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="assets/khmer-data.js"></script>
+    <script src="assets/book-data.js"></script>
+    <script src="assets/app-common.js"></script>
+    <style>
+        body {
+            font-family: 'Battambang', sans-serif;
+            background: linear-gradient(160deg, #FCE7F3 0%, #FEF9C3 50%, #E0F2FE 100%);
+            min-height: 100vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-moul { font-family: 'Moul', serif; }
+        .en { font-family: 'Fredoka', 'Battambang', sans-serif; }
+        .tab-btn[aria-selected="true"] { background: #DB2777; color: #fff; border-color: #9D174D; }
+        .chip[aria-pressed="true"] { background: #4F46E5; color: #fff; border-color: #3730A3; }
+        .card { transition: transform .12s; }
+        .card:active, .card.flash { transform: scale(1.06); }
+        .bingo.hit { background: #22C55E !important; color: #fff !important; }
+        .apple { background: radial-gradient(circle at 35% 30%, #FCA5A5 0%, #DC2626 55%, #991B1B 100%); }
+        .apple.done { background: radial-gradient(circle at 35% 30%, #BBF7D0 0%, #16A34A 60%, #14532D 100%); }
+        .shake { animation: wob .35s; }
+        @keyframes wob { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+    </style>
+</head>
+<body class="flex flex-col items-center p-3 sm:p-5">
+
+    <header class="w-full max-w-4xl flex items-center justify-between gap-2 bg-white/95 rounded-3xl px-3 py-2.5 shadow-md border-4 border-pink-300">
+        <div class="flex items-center gap-2">
+            <a href="index.html" title="ទំព័រដើម" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold px-2.5 py-1.5 rounded-2xl text-lg active:scale-95 transition">⬅️</a>
+            <span class="text-2xl">📘</span>
+            <div>
+                <h1 class="en font-bold text-base sm:text-xl text-pink-700 leading-tight">English Grade 1</h1>
+                <p class="text-[11px] sm:text-xs font-bold text-amber-700">ភាសាអង់គ្លេស ថ្នាក់ទី១ • A to Z</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 bg-yellow-100 border-2 border-yellow-400 px-2.5 py-1 rounded-2xl">
+                <span class="text-lg">⭐</span><span id="starCount" class="font-black text-base text-amber-800">0</span>
+            </div>
+            <button onclick="toggleMute()" class="bg-sky-100 border-2 border-sky-300 p-2 rounded-2xl active:scale-95" title="Sound"><span id="muteIcon">🔊</span></button>
+        </div>
+    </header>
+
+    <nav class="w-full max-w-4xl grid grid-cols-4 gap-2 mt-3" role="tablist">
+        <button class="tab-btn bg-white border-2 border-pink-200 rounded-2xl py-2 font-bold text-xs sm:text-sm text-pink-900 flex flex-col items-center" data-tab="abc">🔤<span class="en">ABC</span></button>
+        <button class="tab-btn bg-white border-2 border-pink-200 rounded-2xl py-2 font-bold text-xs sm:text-sm text-pink-900 flex flex-col items-center" data-tab="num">🔢<span>លេខ</span></button>
+        <button class="tab-btn bg-white border-2 border-pink-200 rounded-2xl py-2 font-bold text-xs sm:text-sm text-pink-900 flex flex-col items-center" data-tab="topics">📚<span>ប្រធានបទ</span></button>
+        <button class="tab-btn bg-white border-2 border-pink-200 rounded-2xl py-2 font-bold text-xs sm:text-sm text-pink-900 flex flex-col items-center" data-tab="games">🎮<span>ល្បែង</span></button>
+    </nav>
+
+    <main class="w-full max-w-4xl my-3 flex-1">
+
+        <!-- ABC -->
+        <section id="tab-abc" class="tab-panel bg-white/95 rounded-3xl p-3 sm:p-5 border-4 border-pink-200 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="en font-bold text-xl sm:text-2xl text-pink-700">Alphabet A – Z</h2>
+                    <p class="text-slate-600 text-xs sm:text-sm font-semibold">ចុចលើអក្សរ ដើម្បីស្ដាប់ និងមើលពាក្យ</p>
+                </div>
+                <button id="songBtn" class="bg-purple-100 border-2 border-purple-300 text-purple-900 font-bold px-4 py-2 rounded-2xl text-sm active:scale-95">🎵 <span class="en">Alphabet song</span></button>
+            </div>
+            <div id="songBox" class="hidden mt-3 bg-purple-50 border-2 border-purple-200 rounded-2xl p-3 en text-lg sm:text-xl text-purple-900 font-bold leading-relaxed"></div>
+            <div id="letterDetail" class="mt-3 rounded-3xl border-2 border-amber-300 bg-amber-50 p-4 flex flex-col sm:flex-row gap-4 items-center"></div>
+            <div id="abcGrid" class="grid grid-cols-4 sm:grid-cols-7 gap-2 mt-3"></div>
+        </section>
+
+        <!-- Numbers -->
+        <section id="tab-num" class="tab-panel hidden bg-white/95 rounded-3xl p-3 sm:p-5 border-4 border-sky-200 shadow-lg">
+            <h2 class="en font-bold text-xl sm:text-2xl text-sky-700">Numbers 1 – 20</h2>
+            <div id="numGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 mt-3"></div>
+            <h2 class="en font-bold text-xl sm:text-2xl text-sky-700 mt-6">Ordinal numbers</h2>
+            <div id="ordGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 mt-3"></div>
+        </section>
+
+        <!-- Topics -->
+        <section id="tab-topics" class="tab-panel hidden bg-white/95 rounded-3xl p-3 sm:p-5 border-4 border-emerald-200 shadow-lg">
+            <div id="topicChips" class="flex flex-wrap gap-2"></div>
+            <h2 id="topicTitle" class="en font-bold text-xl sm:text-2xl text-emerald-700 mt-3"></h2>
+            <div id="topicGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3"></div>
+        </section>
+
+        <!-- Games -->
+        <section id="tab-games" class="tab-panel hidden bg-white/95 rounded-3xl p-3 sm:p-5 border-4 border-amber-200 shadow-lg">
+            <div class="flex flex-wrap gap-2 mb-4">
+                <button class="chip game-chip bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-1.5 font-bold text-sm" data-game="missing">🧩 <span class="en">Missing letter</span></button>
+                <button class="chip game-chip bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-1.5 font-bold text-sm" data-game="match">🔠 <span class="en">Aa match</span></button>
+                <button class="chip game-chip bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-1.5 font-bold text-sm" data-game="bingo">🍎 <span class="en">ABC Bingo</span></button>
+                <button class="chip game-chip bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-1.5 font-bold text-sm" data-game="path">🌳 <span class="en">A → Z</span></button>
+            </div>
+
+            <!-- Missing letter -->
+            <div id="game-missing" class="game-panel flex flex-col items-center text-center">
+                <p class="font-bold text-amber-800">Fill in the missing letter • បំពេញអក្សរដែលបាត់</p>
+                <button id="mPic" class="my-3 w-36 h-36 rounded-full bg-amber-50 border-4 border-amber-300 text-7xl flex items-center justify-center active:scale-95"></button>
+                <div id="mWord" class="en font-bold text-5xl text-slate-800 tracking-wider"></div>
+                <div id="mChoices" class="grid grid-cols-3 gap-3 mt-5 w-full max-w-sm"></div>
+                <p id="mFeedback" class="mt-3 font-bold min-h-[1.5rem]"></p>
+                <button id="mNext" class="hidden mt-2 bg-emerald-500 text-white font-bold px-6 py-2 rounded-2xl active:scale-95">Next ➡️</button>
+            </div>
+
+            <!-- Aa match -->
+            <div id="game-match" class="game-panel hidden flex flex-col items-center text-center">
+                <p class="font-bold text-amber-800">Find the small letter • រកអក្សរតូច</p>
+                <button id="aBig" class="en my-3 w-32 h-32 rounded-3xl bg-gradient-to-b from-pink-400 to-rose-600 text-white text-7xl font-bold shadow-lg active:scale-95"></button>
+                <div id="aChoices" class="grid grid-cols-3 gap-3 w-full max-w-sm"></div>
+                <p id="aFeedback" class="mt-3 font-bold min-h-[1.5rem]"></p>
+            </div>
+
+            <!-- Bingo -->
+            <div id="game-bingo" class="game-panel hidden flex flex-col items-center text-center">
+                <p class="font-bold text-amber-800">ស្ដាប់អក្សរ ហើយចុចលើអក្សរនោះ • ៣ ជួរត្រង់ = <span class="en">BINGO!</span></p>
+                <div class="flex items-center gap-2 my-3">
+                    <button id="bCall" class="bg-sky-500 text-white font-bold px-5 py-2 rounded-2xl active:scale-95">🔊 <span class="en">Next letter</span></button>
+                    <button id="bRepeat" class="bg-sky-100 border-2 border-sky-300 text-sky-900 font-bold px-4 py-2 rounded-2xl active:scale-95">🔁</button>
+                    <button id="bNew" class="bg-amber-100 border-2 border-amber-300 text-amber-900 font-bold px-4 py-2 rounded-2xl active:scale-95">🔄</button>
+                </div>
+                <div class="apple rounded-[45%] p-6 sm:p-8 shadow-2xl">
+                    <p class="en text-yellow-300 font-bold text-xl mb-2">ABC BINGO</p>
+                    <div id="bGrid" class="grid grid-cols-3 gap-2"></div>
+                </div>
+                <p id="bFeedback" class="mt-3 font-bold min-h-[1.5rem]"></p>
+            </div>
+
+            <!-- A to Z path -->
+            <div id="game-path" class="game-panel hidden flex flex-col items-center text-center">
+                <p class="font-bold text-amber-800"><span class="en">Can you go from A to Z, in order?</span> • ចុចតាមលំដាប់ A ដល់ Z</p>
+                <p class="mt-1 text-sm font-bold text-slate-600">បន្ទាប់៖ <span id="pNext" class="en text-2xl text-pink-600">A</span></p>
+                <div id="pGrid" class="grid grid-cols-6 sm:grid-cols-9 gap-2 mt-3 bg-lime-200 rounded-[3rem] p-4 border-4 border-lime-400"></div>
+                <button id="pNew" class="mt-3 bg-amber-100 border-2 border-amber-300 text-amber-900 font-bold px-4 py-2 rounded-2xl active:scale-95">🔄 លេងថ្មី</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="w-full text-center text-slate-600 text-xs py-2 font-semibold">
+        ផ្អែកលើសៀវភៅ <span class="en">English Grade 1</span> • រៀបចំសម្រាប់កុមារកម្ពុជា 🇰🇭
+    </footer>
+
+    <script>
+        const { Progress, Voice, shuffle, tone } = App;
+        const { EN_ALPHABET, EN_SENTENCES, EN_NUMBERS, EN_ORDINALS, ORD_SUFFIX, EN_TOPICS, ABC_SONG } = BOOK;
+        const LETTERS = EN_ALPHABET.map(a => a.L);
+
+        const click = () => tone(520, 'sine', 0.06, 0, 0.12);
+        const good = () => { tone(659, 'triangle', 0.12, 0, 0.2); tone(988, 'triangle', 0.2, 0.1, 0.22); };
+        const bad = () => tone(220, 'sine', 0.2, 0, 0.2, 170);
+        function refresh() {
+            document.getElementById('starCount').textContent = Progress.stars;
+            document.getElementById('muteIcon').textContent = Progress.muted ? '🔇' : '🔊';
+        }
+        function toggleMute() { Progress.setMuted(!Progress.muted); refresh(); }
+        function star(n = 1) { Progress.addStars(n); refresh(); }
+        function flash(el) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 300); }
+        function shakeEl(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+        const PRAISE_EN = ['Great job!', 'Well done!', 'Excellent!', 'Super!'];
+
+        /* ---------- Tabs ---------- */
+        function showTab(name) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+            Voice.stop();
+            try { history.replaceState(null, '', '#' + name); } catch (e) {}
+        }
+        document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => { click(); showTab(b.dataset.tab); });
+
+        /* ---------- ABC ---------- */
+        let curLetter = 0;
+        function renderAbc() {
+            const g = document.getElementById('abcGrid');
+            EN_ALPHABET.forEach((a, i) => {
+                const b = document.createElement('button');
+                b.className = 'card rounded-2xl bg-gradient-to-b from-white to-pink-50 border-2 border-pink-200 p-2 flex flex-col items-center shadow-sm';
+                b.innerHTML = `<span class="en text-3xl font-bold text-pink-600">${a.L}${a.L.toLowerCase()}</span><span class="text-3xl">${a.words[0][1]}</span><span class="en text-xs font-bold text-slate-700">${a.words[0][0]}</span>`;
+                b.onclick = () => { flash(b); curLetter = i; renderDetail(); Voice.say([a.L, a.words[0][0]]); };
+                g.appendChild(b);
+            });
+            renderDetail();
+        }
+        function renderDetail() {
+            const a = EN_ALPHABET[curLetter];
+            const sentences = EN_SENTENCES.filter(s => s.letters.split(' ').includes(a.L));
+            const box = document.getElementById('letterDetail');
+            box.innerHTML = `
+                <button id="dBig" class="en w-28 h-28 shrink-0 rounded-3xl bg-gradient-to-b from-pink-400 to-rose-600 text-white text-6xl font-bold shadow-lg active:scale-95">${a.L}${a.L.toLowerCase()}</button>
+                <div class="flex-1 w-full">
+                    <p class="text-sm font-bold text-amber-800 mb-2">Learn about letter <span class="en">${a.L}</span> • ពាក្យដែលផ្ដើមដោយ <span class="en">${a.L}</span></p>
+                    <div class="flex flex-wrap gap-2">${a.words.map(w => `<button class="word card en bg-white border-2 border-amber-300 rounded-2xl px-3 py-2 text-lg font-bold text-slate-800" data-say="${w[0]}"><span class="text-2xl">${w[1]}</span> ${highlight(w[0], a.L)}</button>`).join('')}</div>
+                    ${sentences.length ? `<p class="text-sm font-bold text-amber-800 mt-3 mb-1">Listen and repeat • ស្ដាប់ ហើយនិយាយតាម</p>
+                    <div class="flex flex-col gap-1">${sentences.map(s => `<button class="word en text-left bg-white border-2 border-sky-200 rounded-2xl px-3 py-1.5 text-base sm:text-lg font-bold text-sky-900" data-say="${s.text}">🗣️ ${s.text}</button>`).join('')}</div>` : ''}
+                </div>
+                <div class="flex sm:flex-col gap-2">
+                    <button id="dPrev" class="bg-white border-2 border-slate-300 rounded-2xl px-3 py-2 active:scale-95">◀</button>
+                    <button id="dNext" class="bg-white border-2 border-slate-300 rounded-2xl px-3 py-2 active:scale-95">▶</button>
+                </div>`;
+            box.querySelector('#dBig').onclick = () => Voice.say([a.L, a.words[0][0]]);
+            box.querySelectorAll('.word').forEach(b => b.onclick = () => { flash(b); Voice.say(b.dataset.say); });
+            box.querySelector('#dPrev').onclick = () => { curLetter = (curLetter + 25) % 26; renderDetail(); Voice.say(EN_ALPHABET[curLetter].L); };
+            box.querySelector('#dNext').onclick = () => { curLetter = (curLetter + 1) % 26; renderDetail(); Voice.say(EN_ALPHABET[curLetter].L); };
+            Voice.preload([a.L, ...a.words.map(w => w[0])]);
+        }
+        function highlight(word, L) {
+            const i = word.toUpperCase().indexOf(L);
+            return i < 0 ? word : `${word.slice(0, i)}<span class="text-pink-600 underline decoration-4">${word[i]}</span>${word.slice(i + 1)}`;
+        }
+        document.getElementById('songBtn').onclick = async () => {
+            const box = document.getElementById('songBox');
+            box.classList.remove('hidden');
+            box.innerHTML = ABC_SONG.map(l => `<div class="song-line px-2 rounded-xl">${l}</div>`).join('');
+            const lines = [...box.querySelectorAll('.song-line')];
+            for (let i = 0; i < ABC_SONG.length; i++) {
+                lines.forEach((x, j) => x.classList.toggle('bg-yellow-200', i === j));
+                await Voice.say(ABC_SONG[i]);
+            }
+            lines.forEach(x => x.classList.remove('bg-yellow-200'));
+        };
+
+        /* ---------- Numbers ---------- */
+        function renderNumbers() {
+            const ng = document.getElementById('numGrid'), og = document.getElementById('ordGrid');
+            EN_NUMBERS.forEach((w, i) => {
+                const b = document.createElement('button');
+                b.className = 'card rounded-2xl bg-sky-50 border-2 border-sky-200 p-2 flex flex-col items-center';
+                b.innerHTML = `<span class="en text-4xl font-bold text-sky-700">${i + 1}</span><span class="en text-sm font-bold text-slate-700">${w}</span>`;
+                b.onclick = () => { flash(b); Voice.say(w); };
+                ng.appendChild(b);
+            });
+            EN_ORDINALS.forEach((w, i) => {
+                const n = i + 1;
+                const b = document.createElement('button');
+                b.className = 'card rounded-2xl bg-indigo-50 border-2 border-indigo-200 p-2 flex flex-col items-center';
+                b.innerHTML = `<span class="en text-3xl font-bold text-indigo-700">${n}<sup class="text-base">${ORD_SUFFIX(n)}</sup></span><span class="en text-sm font-bold text-slate-700">${w}</span>`;
+                b.onclick = () => { flash(b); Voice.say(w); };
+                og.appendChild(b);
+            });
+        }
+
+        /* ---------- Topics ---------- */
+        let topicId = 'days';
+        function renderTopicChips() {
+            const box = document.getElementById('topicChips');
+            box.innerHTML = '';
+            EN_TOPICS.forEach(t => {
+                const b = document.createElement('button');
+                b.className = 'chip bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-3 py-1.5 font-bold text-xs sm:text-sm text-emerald-900';
+                b.setAttribute('aria-pressed', t.id === topicId);
+                b.innerHTML = `${t.icon} <span class="en">${t.title}</span>`;
+                b.onclick = () => { click(); topicId = t.id; renderTopicChips(); renderTopic(); };
+                box.appendChild(b);
+            });
+        }
+        function renderTopic() {
+            const t = EN_TOPICS.find(x => x.id === topicId);
+            document.getElementById('topicTitle').innerHTML = `${t.icon} ${t.title} <span class="text-base text-slate-500 font-normal" style="font-family:Battambang">• ${t.km}</span>`;
+            const g = document.getElementById('topicGrid');
+            g.innerHTML = '';
+            t.items.forEach(([en, km, vis]) => {
+                const b = document.createElement('button');
+                b.className = 'card rounded-3xl bg-white border-2 border-emerald-200 p-3 flex flex-col items-center gap-1 shadow-sm';
+                const visual = vis.startsWith('#')
+                    ? `<span class="w-16 h-16 rounded-full border-4 border-white shadow" style="background:${vis}"></span>`
+                    : /^\d+$/.test(vis) ? `<span class="en w-16 h-16 rounded-2xl bg-orange-100 text-orange-700 text-3xl font-bold flex items-center justify-center">${vis}</span>`
+                    : `<span class="text-5xl">${vis}</span>`;
+                b.innerHTML = `${visual}<span class="en text-lg font-bold text-slate-800 capitalize">${en}</span><span class="text-xs font-bold text-emerald-700">${km}</span>`;
+                b.onclick = () => { flash(b); Voice.say(en); };
+                g.appendChild(b);
+            });
+            Voice.preload(t.items.slice(0, 4).map(i => i[0]));
+        }
+
+        /* ---------- Game: Missing letter ---------- */
+        const MISSING_POOL = EN_ALPHABET.flatMap(a => a.words.filter(w => w[0][0].toUpperCase() === a.L && !w[0].includes('-')).map(w => ({ L: a.L, w: w[0], e: w[1] })));
+        let mItem = null, mDone = false;
+        function newMissing() {
+            mDone = false;
+            mItem = MISSING_POOL[Math.floor(Math.random() * MISSING_POOL.length)];
+            document.getElementById('mPic').textContent = mItem.e;
+            document.getElementById('mPic').onclick = () => Voice.say(mItem.w);
+            document.getElementById('mWord').innerHTML = `<span class="text-slate-300">_</span>${mItem.w.slice(1).toLowerCase()}`;
+            document.getElementById('mFeedback').textContent = '';
+            document.getElementById('mNext').classList.add('hidden');
+            const opts = shuffle([mItem.L, ...shuffle(LETTERS.filter(l => l !== mItem.L)).slice(0, 2)]);
+            const box = document.getElementById('mChoices');
+            box.innerHTML = '';
+            opts.forEach(L => {
+                const b = document.createElement('button');
+                b.className = 'en h-20 rounded-3xl bg-gradient-to-b from-sky-300 to-blue-600 text-white text-5xl font-bold shadow-lg active:scale-95';
+                b.textContent = L;
+                b.onclick = () => {
+                    if (mDone) return;
+                    if (L === mItem.L) {
+                        mDone = true; good(); star();
+                        b.className = 'en h-20 rounded-3xl bg-emerald-500 text-white text-5xl font-bold shadow-lg ring-4 ring-yellow-300';
+                        document.getElementById('mWord').innerHTML = `<span class="text-pink-600">${mItem.L}</span>${mItem.w.slice(1).toLowerCase()}`;
+                        document.getElementById('mFeedback').innerHTML = `<span class="text-emerald-700">🎉 ${PRAISE_EN[Math.floor(Math.random() * 4)]} +១ ⭐</span>`;
+                        document.getElementById('mNext').classList.remove('hidden');
+                        Voice.say([mItem.L, mItem.w], { delay: 350 });
+                    } else {
+                        bad(); b.disabled = true; b.classList.add('opacity-40');
+                        document.getElementById('mFeedback').innerHTML = '<span class="text-rose-700">😅 Try again! សាកល្បងម្ដងទៀត</span>';
+                        Voice.say(L);
+                    }
+                };
+                box.appendChild(b);
+            });
+            Voice.say(mItem.w, { delay: 200 });
+        }
+        document.getElementById('mNext').onclick = () => { click(); newMissing(); };
+
+        /* ---------- Game: Aa match ---------- */
+        let aL = 'A', aDone = false;
+        function newMatch() {
+            aDone = false;
+            aL = LETTERS[Math.floor(Math.random() * 26)];
+            const big = document.getElementById('aBig');
+            big.textContent = aL;
+            big.onclick = () => Voice.say(aL);
+            document.getElementById('aFeedback').textContent = '';
+            const opts = shuffle([aL, ...shuffle(LETTERS.filter(l => l !== aL)).slice(0, 2)]);
+            const box = document.getElementById('aChoices');
+            box.innerHTML = '';
+            opts.forEach(L => {
+                const b = document.createElement('button');
+                b.className = 'en h-20 rounded-3xl bg-gradient-to-b from-amber-300 to-orange-500 text-white text-5xl font-bold shadow-lg active:scale-95';
+                b.textContent = L.toLowerCase();
+                b.onclick = () => {
+                    if (aDone) return;
+                    if (L === aL) {
+                        aDone = true; good(); star();
+                        b.className = 'en h-20 rounded-3xl bg-emerald-500 text-white text-5xl font-bold shadow-lg ring-4 ring-yellow-300';
+                        document.getElementById('aFeedback').innerHTML = `<span class="text-emerald-700 en text-2xl">${aL} ${aL.toLowerCase()} 🎉 +១ ⭐</span>`;
+                        Voice.say(aL, { delay: 250 });
+                        setTimeout(newMatch, 1700);
+                    } else { bad(); shakeEl(b); b.disabled = true; b.classList.add('opacity-40'); }
+                };
+                box.appendChild(b);
+            });
+            Voice.say(aL, { delay: 200 });
+        }
+
+        /* ---------- Game: ABC Bingo ---------- */
+        let bCard = [], bCalls = [], bCurrent = null, bWon = false;
+        const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        function newBingo() {
+            bWon = false;
+            bCard = shuffle(LETTERS).slice(0, 9);
+            // calls: the card letters mixed with some others
+            bCalls = shuffle([...bCard, ...shuffle(LETTERS.filter(l => !bCard.includes(l))).slice(0, 5)]);
+            bCurrent = null;
+            const g = document.getElementById('bGrid');
+            g.innerHTML = '';
+            bCard.forEach(L => {
+                const b = document.createElement('button');
+                b.className = 'bingo en w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/15 border-2 border-white/60 text-white text-5xl font-bold active:scale-95';
+                b.textContent = L;
+                b.onclick = () => {
+                    if (bWon || b.classList.contains('hit')) return;
+                    if (L === bCurrent) {
+                        b.classList.add('hit'); good();
+                        checkBingo();
+                    } else { bad(); shakeEl(b); Voice.say(L); }
+                };
+                g.appendChild(b);
+            });
+            document.getElementById('bFeedback').textContent = 'ចុច 🔊 ដើម្បីស្ដាប់អក្សរទីមួយ';
+        }
+        function callNext() {
+            if (bWon) return;
+            if (!bCalls.length) { document.getElementById('bFeedback').textContent = 'អស់អក្សរហើយ — ចុច 🔄 ដើម្បីលេងថ្មី'; return; }
+            bCurrent = bCalls.shift();
+            document.getElementById('bFeedback').innerHTML = 'ស្ដាប់ ហើយរកមើល! (បើគ្មាន ចុច 🔊 ម្ដងទៀត)';
+            Voice.say(bCurrent);
+        }
+        function checkBingo() {
+            const hits = [...document.querySelectorAll('#bGrid .bingo')].map(b => b.classList.contains('hit'));
+            if (LINES.some(l => l.every(i => hits[i]))) {
+                bWon = true; star(3);
+                document.getElementById('bFeedback').innerHTML = '<span class="en text-3xl text-emerald-700">BINGO! 🎉 +៣ ⭐</span>';
+                Voice.say(['Bingo!', App.randomPraise()]);
+                if (window.confetti) confetti({ particleCount: 120, spread: 90 });
+            } else {
+                document.getElementById('bFeedback').textContent = '👍 ត្រឹមត្រូវ! ចុច 🔊 សម្រាប់អក្សរបន្ទាប់';
+            }
+        }
+        document.getElementById('bCall').onclick = callNext;
+        document.getElementById('bRepeat').onclick = () => bCurrent && Voice.say(bCurrent);
+        document.getElementById('bNew').onclick = () => { click(); newBingo(); };
+
+        /* ---------- Game: A to Z path ---------- */
+        let pNext = 0;
+        function newPath() {
+            pNext = 0;
+            document.getElementById('pNext').textContent = 'A';
+            const extras = shuffle(LETTERS).slice(0, 10);
+            const g = document.getElementById('pGrid');
+            g.innerHTML = '';
+            shuffle([...LETTERS, ...extras]).forEach(L => {
+                const b = document.createElement('button');
+                b.className = 'apple en w-11 h-11 sm:w-12 sm:h-12 rounded-full text-white text-xl font-bold shadow active:scale-90';
+                b.textContent = L;
+                b.onclick = () => {
+                    if (b.classList.contains('done')) return;
+                    if (L === LETTERS[pNext]) {
+                        b.classList.add('done'); Voice.say(L); tone(660 + pNext * 12, 'triangle', 0.1, 0, 0.15);
+                        pNext++;
+                        if (pNext === 26) {
+                            star(3);
+                            document.getElementById('pNext').textContent = '🎉 +៣ ⭐';
+                            Voice.say(['Well done!', App.randomPraise()], { delay: 400 });
+                            if (window.confetti) confetti({ particleCount: 120, spread: 90 });
+                        } else document.getElementById('pNext').textContent = LETTERS[pNext];
+                    } else { bad(); shakeEl(b); }
+                };
+                g.appendChild(b);
+            });
+        }
+        document.getElementById('pNew').onclick = () => { click(); newPath(); };
+
+        document.querySelectorAll('.game-chip').forEach(c => c.onclick = () => {
+            click();
+            document.querySelectorAll('.game-chip').forEach(x => x.setAttribute('aria-pressed', x === c));
+            document.querySelectorAll('.game-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'game-' + c.dataset.game));
+            ({ missing: newMissing, match: newMatch, bingo: newBingo, path: newPath })[c.dataset.game]();
+        });
+
+        /* ---------- init ---------- */
+        renderAbc(); renderNumbers(); renderTopicChips(); renderTopic(); refresh();
+        (function prep() { const m = Progress.data.muted; Progress.data.muted = true; newMissing(); newMatch(); newBingo(); newPath(); Progress.data.muted = m; })();
+        document.querySelector('.game-chip').setAttribute('aria-pressed', 'true');
+        const startTab = (location.hash || '#abc').slice(1);
+        showTab(['abc', 'num', 'topics', 'games'].includes(startTab) ? startTab : 'abc');
+    </script>
+</body>
+</html>

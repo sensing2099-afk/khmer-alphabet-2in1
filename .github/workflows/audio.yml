@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'assets/khmer-data.js'
+      - 'assets/book-data.js'
       - 'lib/tts.mjs'
       - 'scripts/build.mjs'
 

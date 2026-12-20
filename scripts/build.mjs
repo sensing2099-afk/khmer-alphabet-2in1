@@ -10,13 +10,14 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  synthGemini, synthEdge, synthGoogle, closeTts, hasGemini, geminiProfile, edgeProfile
+  synthGemini, synthEdge, synthGoogle, closeTts, hasGemini, geminiProfile, edgeProfile, enProfile,
+  isKhmer, EN_VOICE, EN_RATE
 } from '../lib/tts.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'public');
 const audioRoot = path.join(root, 'audio');
-const STATIC = ['index.html', 'peg.html', 'adventure.html', 'sw.js', 'manifest.webmanifest', 'assets', 'icons', 'audio'];
+const STATIC = ['index.html', 'peg.html', 'adventure.html', 'khmer-book.html', 'english.html', 'sw.js', 'manifest.webmanifest', 'assets', 'icons', 'audio'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let FFMPEG = 'ffmpeg';
@@ -48,10 +49,12 @@ fs.mkdirSync(audioOut, { recursive: true });
 const sandbox = { globalThis: {} };
 sandbox.window = sandbox.globalThis;
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/khmer-data.js'), 'utf8'), sandbox);
-const { KHMER_DATA, KHMER_PHRASES } = sandbox.globalThis;
+vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/book-data.js'), 'utf8'), sandbox);
+const { KHMER_DATA, KHMER_PHRASES, BOOK } = sandbox.globalThis;
 const texts = new Set();
 for (const i of KHMER_DATA) { texts.add(i.letter); texts.add(i.word); }
 for (const v of Object.values(KHMER_PHRASES)) (Array.isArray(v) ? v : [v]).forEach(t => texts.add(t.trim()));
+for (const t of BOOK.bookSpeechTexts()) if (t) texts.add(t);
 
 const fileFor = (profile, text) =>
   'tts-' + crypto.createHash('sha1').update(`${profile}|${text}`).digest('hex').slice(0, 12) + '.mp3';
@@ -62,7 +65,9 @@ const committed = fs.existsSync(path.join(audioRoot, 'manifest.json'))
   ? JSON.parse(fs.readFileSync(path.join(audioRoot, 'manifest.json'), 'utf8')) : {};
 const own = {};
 for (const [t, f] of Object.entries(committed)) if (!f.startsWith('tts-') && have(f)) own[t] = f;
-const todo = [...texts].filter(t => !own[t]);
+const todoAll = [...texts].filter(t => !own[t]);
+const todo = todoAll.filter(isKhmer);          // Khmer: Gemini or Microsoft ស្រីមុំ
+const todoEn = todoAll.filter(t => !isKhmer(t)); // English: Microsoft child voice
 
 // 3) Gemini pass (files already in audio/ are reused even without a key, e.g. on Vercel)
 const gemFiles = {};
@@ -107,6 +112,20 @@ if (geminiComplete) {
     } catch (err) { edgeFail++; console.log(`❌ [edge] ${text}: ${err.message}`); }
   }
 }
+// 5) English (Microsoft en-US child voice)
+const enp = enProfile();
+let enMade = 0, enFail = 0;
+for (const text of todoEn) {
+  const f = fileFor(enp, text);
+  if (have(f)) { manifest[text] = f; continue; }
+  try {
+    let audio;
+    try { audio = await synthEdge(text, { voice: EN_VOICE, rate: EN_RATE }); } catch (e) { audio = await synthGoogle(text); }
+    fs.writeFileSync(path.join(audioOut, f), audio);
+    manifest[text] = f; enMade++;
+    console.log(`✅ [en] ${text}`);
+  } catch (err) { enFail++; console.log(`❌ [en] ${text}: ${err.message}`); }
+}
 closeTts();
 
 fs.writeFileSync(path.join(audioOut, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
@@ -116,5 +135,5 @@ fs.writeFileSync(path.join(out, 'audio-keep.json'), JSON.stringify([...new Set([
 const voice = geminiComplete ? geminiProfile().split('|').slice(0, 3).join(' ') : edgeProfile().split('|').slice(0, 2).join(' ');
 console.log(`\nសំឡេងដែលប្រើ៖ ${voice}`);
 if (hasGemini() || Object.keys(gemFiles).length) console.log(`Gemini៖ ${Object.keys(gemFiles).length}/${todo.length} (ថ្មី ${gemMade}, បរាជ័យ ${gemFail})${geminiComplete ? ' ✅ គ្រប់ហើយ' : ' — run ម្ដងទៀតដើម្បីបន្ត'}`);
-console.log(`Edge៖ ថ្មី ${edgeMade}, បរាជ័យ ${edgeFail} • សំឡេងគ្រូថតផ្ទាល់ ${Object.keys(own).length} • សរុប ${texts.size}`);
+console.log(`Edge ខ្មែរ៖ ថ្មី ${edgeMade}, បរាជ័យ ${edgeFail} • English៖ ថ្មី ${enMade}, បរាជ័យ ${enFail} • សំឡេងគ្រូថតផ្ទាល់ ${Object.keys(own).length} • សរុប ${texts.size}`);
 process.exit(0);

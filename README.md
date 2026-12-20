@@ -4,6 +4,9 @@
 - **index.html** — ទំព័រដើម (ជ្រើសល្បែង, ផ្កាយ/ស្ទីគ័ររួម, សាកល្បងសំឡេង, ដំឡើងជាកម្មវិធី)
 - **peg.html** — ល្បែងជ្រើសរើសព្យញ្ជនៈ (ក - អ) + តារាងព្យញ្ជនៈ ៣៣ តួ
 - **adventure.html** — ផ្សងព្រេងអក្សរខ្មែរ (ដង្កៀប, ពពុះ, ពងកំណប់, សៀវភៅស្ទីគ័រ)
+- **khmer-book.html** — សៀវភៅជំនួយភាសាខ្មែរ ថ្នាក់ទី១ ភាគ១: តារាងផ្សំព្យញ្ជនៈ+ស្រៈ ២៣, ហាត់សរសេរ (គូរតាម), អានអត្ថបទខ្លី, រកតួអក្សរ, បំពេញអក្សរ
+- **english.html** — English Grade 1: A–Z, Alphabet song, លេខ 1–20 & ordinal, ថ្ងៃ/ខែ/រដូវ, ពណ៌, ពេលវេលា, អាកាសធាតុ, គ្រួសារ, ល្បែង (Missing letter, Aa match, ABC Bingo, A→Z)
+- ទិន្នន័យសៀវភៅ៖ `assets/book-data.js` • សំឡេងអង់គ្លេស៖ Microsoft `en-US-AnaNeural` (សំឡេងកុមារ)
 
 ## សំឡេង Gemini 3.8 Flash TTS (ធម្មជាតិបំផុត)
 1. GitHub → Settings → Secrets and variables → Actions → **New repository secret**

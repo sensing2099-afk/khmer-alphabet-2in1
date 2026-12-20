@@ -77,8 +77,9 @@
 
   /* ---------- Voice (សំឡេងអានខ្មែរ) ---------- */
   const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  const isKhmerText = t => /[\u1780-\u17FF]/.test(t);
   const googleUrl = t =>
-    'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=km&q=' + encodeURIComponent(t);
+    'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + (isKhmerText(t) ? 'km' : 'en') + '&q=' + encodeURIComponent(t);
 
   const Voice = {
     rate: 1.0,             // MP3/API បានបន្ថយល្បឿនរួចហើយ (-15%) ពេលបង្កើត
@@ -162,9 +163,10 @@
     return new Promise(resolve => {
       if (!('speechSynthesis' in g)) return resolve();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'km-KH';
+      const km = isKhmerText(text);
+      u.lang = km ? 'km-KH' : 'en-US';
       u.rate = 0.85;
-      const v = speechSynthesis.getVoices().find(x => /^km/i.test(x.lang) || /khmer/i.test(x.name));
+      const v = speechSynthesis.getVoices().find(x => km ? (/^km/i.test(x.lang) || /khmer/i.test(x.name)) : /^en/i.test(x.lang));
       if (v) u.voice = v;
       const t = setTimeout(resolve, 5000);
       u.onend = u.onerror = () => { clearTimeout(t); resolve(); };

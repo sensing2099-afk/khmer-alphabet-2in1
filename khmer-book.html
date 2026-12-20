@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>សៀវភៅជំនួយភាសាខ្មែរ ថ្នាក់ទី១</title>
+    <meta name="theme-color" content="#2563EB">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&family=Moul&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="assets/khmer-data.js"></script>
+    <script src="assets/book-data.js"></script>
+    <script src="assets/app-common.js"></script>
+    <style>
+        body {
+            font-family: 'Battambang', sans-serif;
+            background: linear-gradient(160deg, #DBEAFE 0%, #FEF9C3 55%, #DCFCE7 100%);
+            min-height: 100vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-moul { font-family: 'Moul', serif; }
+        .tab-btn[aria-selected="true"] { background: #2563EB; color: #fff; border-color: #1E40AF; }
+        .chip[aria-pressed="true"] { background: #4F46E5; color: #fff; border-color: #3730A3; }
+        .syl { transition: transform .12s, background .12s; }
+        .syl:active, .syl.flash { transform: scale(1.12); background: #FDE68A !important; }
+        .hunt-cell.found { background: #22C55E !important; color: #fff !important; transform: scale(.95); }
+        .hunt-cell.miss { animation: wob .35s; background: #FECACA !important; }
+        @keyframes wob { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+        .line-btn.playing { background: #FCE7F3; border-color: #EC4899; }
+        #traceCanvas { touch-action: none; cursor: crosshair; }
+    </style>
+</head>
+<body class="flex flex-col items-center p-3 sm:p-5">
+
+    <header class="w-full max-w-4xl flex items-center justify-between gap-2 bg-white/95 rounded-3xl px-3 py-2.5 shadow-md border-4 border-blue-300">
+        <div class="flex items-center gap-2">
+            <a href="index.html" title="ទំព័រដើម" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold px-2.5 py-1.5 rounded-2xl text-lg active:scale-95 transition">⬅️</a>
+            <span class="text-2xl">📗</span>
+            <div>
+                <h1 class="font-moul text-sm sm:text-lg text-blue-900 leading-tight">សៀវភៅជំនួយភាសាខ្មែរ</h1>
+                <p class="text-[11px] sm:text-xs font-bold text-amber-700">ថ្នាក់ទី១ ភាគ១ • សម្រាប់ហាត់អាន-សរសេរ</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 bg-yellow-100 border-2 border-yellow-400 px-2.5 py-1 rounded-2xl">
+                <span class="text-lg">⭐</span><span id="starCount" class="font-black text-base text-amber-800">0</span>
+            </div>
+            <button onclick="toggleMute()" class="bg-sky-100 border-2 border-sky-300 p-2 rounded-2xl active:scale-95" title="សំឡេង"><span id="muteIcon">🔊</span></button>
+        </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="w-full max-w-4xl grid grid-cols-4 gap-2 mt-3" role="tablist">
+        <button class="tab-btn bg-white border-2 border-blue-200 rounded-2xl py-2 font-bold text-xs sm:text-sm text-blue-900 flex flex-col items-center" data-tab="spell" role="tab">🔤<span>ផ្សំស្រៈ</span></button>
+        <button class="tab-btn bg-white border-2 border-blue-200 rounded-2xl py-2 font-bold text-xs sm:text-sm text-blue-900 flex flex-col items-center" data-tab="write" role="tab">✍️<span>ហាត់សរសេរ</span></button>
+        <button class="tab-btn bg-white border-2 border-blue-200 rounded-2xl py-2 font-bold text-xs sm:text-sm text-blue-900 flex flex-col items-center" data-tab="read" role="tab">📖<span>អានអត្ថបទខ្លី</span></button>
+        <button class="tab-btn bg-white border-2 border-blue-200 rounded-2xl py-2 font-bold text-xs sm:text-sm text-blue-900 flex flex-col items-center" data-tab="play" role="tab">🎮<span>លំហាត់</span></button>
+    </nav>
+
+    <main class="w-full max-w-4xl my-3 flex-1">
+
+        <!-- 1. Spelling table -->
+        <section id="tab-spell" class="tab-panel bg-white/95 rounded-3xl p-3 sm:p-5 border-4 border-blue-200 shadow-lg">
+            <h2 class="font-moul text-base sm:text-xl text-blue-900">ការអានព្យាង្គ៖ ព្យញ្ជនៈ + ស្រៈនិស្ស័យ</h2>
+            <p class="text-slate-600 text-xs sm:text-sm font-semibold mt-1">ចុចលើព្យាង្គដើម្បីស្ដាប់ • ចុចលើស្រៈ (ជួរខាងលើ) ដើម្បីស្ដាប់ឈ្មោះស្រៈ</p>
+            <div id="partChips" class="flex flex-wrap gap-2 my-3"></div>
+            <div class="overflow-auto max-h-[62vh] rounded-2xl border-2 border-slate-200">
+                <table id="spellTable" class="border-collapse text-center"></table>
+            </div>
+        </section>
+
+        <!-- 2. Tracing -->
+        <section id="tab-write" class="tab-panel hidden bg-white/95 rounded-3xl p-3 sm:p-5 border-4 border-emerald-200 shadow-lg">
+            <h2 class="font-moul text-base sm:text-xl text-emerald-800">ហាត់សរសេរតួអក្សរ</h2>
+            <p class="text-slate-600 text-xs sm:text-sm font-semibold mt-1">ប្រើម្រាមដៃ ឬប៊ិច គូរតាមតួអក្សរពណ៌ប្រផេះ</p>
+            <div class="flex flex-col md:flex-row gap-4 mt-3 items-center md:items-start">
+                <div class="relative bg-amber-50 rounded-3xl border-4 border-amber-300 shadow-inner">
+                    <canvas id="traceCanvas" width="360" height="360" class="block rounded-3xl w-[300px] h-[300px] sm:w-[360px] sm:h-[360px]"></canvas>
+                </div>
+                <div class="flex-1 w-full">
+                    <div class="flex items-center justify-center md:justify-start gap-2 mb-3">
+                        <button onclick="stepTrace(-1)" class="bg-slate-100 border-2 border-slate-300 rounded-2xl px-4 py-2 text-xl active:scale-95">◀</button>
+                        <button onclick="sayTrace()" class="bg-sky-100 border-2 border-sky-300 rounded-2xl px-4 py-2 font-bold text-sky-900 active:scale-95">🔊 ស្ដាប់</button>
+                        <button onclick="clearTrace()" class="bg-rose-100 border-2 border-rose-300 rounded-2xl px-4 py-2 font-bold text-rose-900 active:scale-95">🧽 លុប</button>
+                        <button onclick="stepTrace(1)" class="bg-slate-100 border-2 border-slate-300 rounded-2xl px-4 py-2 text-xl active:scale-95">▶</button>
+                    </div>
+                    <div class="flex items-center justify-center md:justify-start gap-2 mb-3 text-sm font-bold text-slate-700">
+                        ពណ៌ប៊ិច៖
+                        <button class="pen w-8 h-8 rounded-full border-4 border-white shadow" style="background:#2563EB" data-c="#2563EB"></button>
+                        <button class="pen w-8 h-8 rounded-full border-4 border-white shadow" style="background:#DB2777" data-c="#DB2777"></button>
+                        <button class="pen w-8 h-8 rounded-full border-4 border-white shadow" style="background:#16A34A" data-c="#16A34A"></button>
+                        <button class="pen w-8 h-8 rounded-full border-4 border-white shadow" style="background:#EA580C" data-c="#EA580C"></button>
+                    </div>
+                    <div id="traceGrid" class="grid grid-cols-8 sm:grid-cols-11 gap-1.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Readings -->
+        <section id="tab-read" class="tab-panel hidden bg-white/95 rounded-3xl p-3 sm:p-5 border-4 border-pink-200 shadow-lg">
+            <h2 class="font-moul text-base sm:text-xl text-pink-700">ការអានអត្ថបទខ្លី</h2>
+            <p class="text-slate-600 text-xs sm:text-sm font-semibold mt-1">ចុចលើបន្ទាត់នីមួយៗដើម្បីស្ដាប់ ហើយអានតាម</p>
+            <div id="readChips" class="flex flex-wrap gap-2 my-3"></div>
+            <div id="readCard" class="rounded-3xl border-2 border-pink-200 bg-gradient-to-b from-pink-50 to-white p-4 sm:p-6"></div>
+        </section>
+
+        <!-- 4. Practice games -->
+        <section id="tab-play" class="tab-panel hidden bg-white/95 rounded-3xl p-3 sm:p-5 border-4 border-amber-200 shadow-lg">
+            <div class="flex flex-wrap gap-2 mb-3">
+                <button class="chip game-chip bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-1.5 font-bold text-sm" data-game="hunt">🔎 រកតួអក្សរ</button>
+                <button class="chip game-chip bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-1.5 font-bold text-sm" data-game="fill">🧩 បំពេញអក្សរដែលបាត់</button>
+            </div>
+
+            <div id="game-hunt" class="game-panel">
+                <h2 class="font-moul text-base sm:text-lg text-amber-800">រកតួអក្សរ <span id="huntTarget" class="text-pink-600 text-3xl align-middle">ក</span> ឱ្យបានទាំងអស់</h2>
+                <p id="huntInfo" class="text-slate-600 text-sm font-semibold mt-1"></p>
+                <div id="huntGrid" class="grid grid-cols-6 sm:grid-cols-10 gap-2 mt-3"></div>
+                <button onclick="newHunt()" class="mt-4 bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold px-5 py-2 rounded-2xl active:scale-95">🔄 លេងថ្មី</button>
+            </div>
+
+            <div id="game-fill" class="game-panel hidden flex flex-col items-center text-center">
+                <h2 class="font-moul text-base sm:text-lg text-amber-800">តើពាក្យនេះខ្វះព្យញ្ជនៈអ្វី?</h2>
+                <button onclick="sayFill()" id="fillPic" class="my-3 w-36 h-36 rounded-full bg-amber-50 border-4 border-amber-300 text-7xl flex items-center justify-center [&_svg]:w-24 [&_svg]:h-24 active:scale-95"></button>
+                <div id="fillWord" class="font-black text-5xl text-slate-800 tracking-wide"></div>
+                <div id="fillChoices" class="grid grid-cols-3 gap-3 mt-5 w-full max-w-sm"></div>
+                <p id="fillFeedback" class="mt-3 font-bold min-h-[1.5rem]"></p>
+                <button id="fillNext" onclick="newFill()" class="hidden mt-2 bg-emerald-500 text-white font-bold px-6 py-2 rounded-2xl active:scale-95">បន្ទាប់ ➡️</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="w-full text-center text-slate-600 text-xs py-2 font-semibold">
+        ផ្អែកលើ សៀវភៅជំនួយភាសាខ្មែរ ថ្នាក់ទី១ ភាគ១ • ក្រសួងអប់រំ យុវជន និងកីឡា
+    </footer>
+
+    <script>
+        const { Progress, Voice, shuffle, tone, toKhmerNum } = App;
+        const { KH_VOWELS, BOOK_PARTS, KH_READINGS, stripEmoji } = BOOK;
+        const ALL33 = KHMER_DATA.map(i => i.letter);
+
+        const click = () => tone(520, 'sine', 0.06, 0, 0.12);
+        const good = () => { tone(659, 'triangle', 0.12, 0, 0.2); tone(988, 'triangle', 0.2, 0.1, 0.22); };
+        const bad = () => tone(220, 'sine', 0.2, 0, 0.2, 170);
+        function refresh() {
+            document.getElementById('starCount').textContent = Progress.stars;
+            document.getElementById('muteIcon').textContent = Progress.muted ? '🔇' : '🔊';
+        }
+        function toggleMute() { Progress.setMuted(!Progress.muted); refresh(); }
+        function star(n = 1) { Progress.addStars(n); refresh(); }
+
+        /* ---------- Tabs ---------- */
+        function showTab(name) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+            Voice.stop();
+            if (name === 'write') drawTrace();
+            try { history.replaceState(null, '', '#' + name); } catch (e) {}
+        }
+        document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => { click(); showTab(b.dataset.tab); });
+
+        /* ---------- 1. Spelling table ---------- */
+        const parts = [...BOOK_PARTS, { id: 'all', title: 'ព្យញ្ជនៈទាំង ៣៣', note: 'ក ដល់ អ', consonants: ALL33 }];
+        let activePart = 'p1';
+        function renderChips() {
+            const box = document.getElementById('partChips');
+            box.innerHTML = '';
+            parts.forEach(p => {
+                const b = document.createElement('button');
+                b.className = 'chip bg-indigo-50 border-2 border-indigo-200 rounded-2xl px-3 py-1.5 font-bold text-xs sm:text-sm text-indigo-900';
+                b.setAttribute('aria-pressed', p.id === activePart);
+                b.innerHTML = `${p.title} <span class="opacity-70 font-semibold">(${p.note})</span>`;
+                b.onclick = () => { click(); activePart = p.id; renderChips(); renderTable(); };
+                box.appendChild(b);
+            });
+        }
+        function flash(el) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 350); }
+        function renderTable() {
+            const part = parts.find(p => p.id === activePart);
+            const t = document.getElementById('spellTable');
+            let html = '<thead><tr><th class="sticky left-0 top-0 z-20 bg-blue-600 text-white p-2 text-sm">ព្យញ្ជនៈ</th>';
+            KH_VOWELS.forEach((v, i) => {
+                html += `<th class="sticky top-0 z-10 bg-purple-100 border border-slate-200 p-0"><button class="syl w-14 h-14 text-purple-700 text-3xl font-bold" data-say="${v.name}" title="${v.name}">${'\u25CC' + v.v}</button></th>`;
+            });
+            html += '</tr></thead><tbody>';
+            part.consonants.forEach(c => {
+                html += `<tr><th class="sticky left-0 z-10 bg-blue-50 border border-slate-200 p-0"><button class="syl w-14 h-14 text-blue-800 text-3xl font-bold" data-say="${c}">${c}</button></th>`;
+                KH_VOWELS.forEach(v => {
+                    html += `<td class="border border-slate-200 p-0 bg-white"><button class="syl w-14 h-14 text-slate-800 text-2xl font-bold" data-say="${c + v.v}">${c + v.v}</button></td>`;
+                });
+                html += '</tr>';
+            });
+            t.innerHTML = html + '</tbody>';
+            t.querySelectorAll('button[data-say]').forEach(b => b.onclick = () => { flash(b); Voice.say(b.dataset.say); });
+            Voice.preload(part.consonants.slice(0, 2).flatMap(c => KH_VOWELS.slice(0, 4).map(v => c + v.v)));
+        }
+
+        /* ---------- 2. Tracing ---------- */
+        const TRACE_LETTERS = ALL33;
+        let traceIdx = 0, penColor = '#2563EB';
+        const cv = document.getElementById('traceCanvas');
+        const ctx = cv.getContext('2d');
+        let drawing = false, last = null, strokes = [];
+        function drawTrace() {
+            const W = cv.width, H = cv.height;
+            ctx.clearRect(0, 0, W, H);
+            // writing grid like the book (3 x 3 boxes)
+            ctx.strokeStyle = '#BFDBFE'; ctx.lineWidth = 2;
+            for (let i = 1; i < 3; i++) {
+                ctx.beginPath(); ctx.moveTo(i * W / 3, 0); ctx.lineTo(i * W / 3, H); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i * H / 3); ctx.lineTo(W, i * H / 3); ctx.stroke();
+            }
+            ctx.fillStyle = 'rgba(100,116,139,0.22)';
+            ctx.font = `700 ${Math.round(H * 0.62)}px Battambang, 'Noto Sans Khmer', sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(TRACE_LETTERS[traceIdx], W / 2, H * 0.5);
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            strokes.forEach(s => {
+                ctx.strokeStyle = s.c; ctx.lineWidth = 16;
+                ctx.beginPath(); s.p.forEach((pt, i) => i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1])); ctx.stroke();
+            });
+            document.querySelectorAll('#traceGrid button').forEach((b, i) => b.classList.toggle('ring-4', i === traceIdx));
+        }
+        function pos(e) {
+            const r = cv.getBoundingClientRect();
+            return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height];
+        }
+        cv.addEventListener('pointerdown', e => { drawing = true; cv.setPointerCapture(e.pointerId); strokes.push({ c: penColor, p: [pos(e)] }); drawTrace(); });
+        cv.addEventListener('pointermove', e => { if (!drawing) return; strokes[strokes.length - 1].p.push(pos(e)); drawTrace(); });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cv.addEventListener(ev, () => { drawing = false; }));
+        function clearTrace() { click(); strokes = []; drawTrace(); }
+        function sayTrace() { const it = KHMER_DATA[traceIdx]; Voice.say([it.letter, it.word]); }
+        function stepTrace(d) { click(); traceIdx = (traceIdx + d + TRACE_LETTERS.length) % TRACE_LETTERS.length; strokes = []; drawTrace(); sayTrace(); }
+        function renderTraceGrid() {
+            const g = document.getElementById('traceGrid');
+            TRACE_LETTERS.forEach((l, i) => {
+                const b = document.createElement('button');
+                b.className = 'bg-emerald-50 border-2 border-emerald-200 rounded-xl h-11 text-2xl font-bold text-emerald-900 ring-emerald-400 active:scale-95';
+                b.textContent = l;
+                b.onclick = () => { traceIdx = i; strokes = []; drawTrace(); sayTrace(); };
+                g.appendChild(b);
+            });
+            document.querySelectorAll('.pen').forEach(p => p.onclick = () => {
+                penColor = p.dataset.c;
+                document.querySelectorAll('.pen').forEach(x => x.classList.toggle('ring-4', x === p));
+            });
+            document.querySelector('.pen').classList.add('ring-4');
+        }
+        document.fonts && document.fonts.ready.then(() => drawTrace());
+
+        /* ---------- 3. Readings ---------- */
+        let readIdx = 0;
+        function renderReadChips() {
+            const box = document.getElementById('readChips');
+            box.innerHTML = '';
+            KH_READINGS.forEach((r, i) => {
+                const b = document.createElement('button');
+                b.className = 'chip bg-pink-50 border-2 border-pink-200 rounded-2xl px-3 py-1.5 font-bold text-xs sm:text-sm text-pink-900';
+                b.setAttribute('aria-pressed', i === readIdx);
+                b.textContent = `${r.pic} ${r.title}`;
+                b.onclick = () => { click(); readIdx = i; renderReadChips(); renderReading(); };
+                box.appendChild(b);
+            });
+        }
+        function renderReading() {
+            const r = KH_READINGS[readIdx];
+            const card = document.getElementById('readCard');
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-3 mb-3">
+                    <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full">${r.lesson}</span>
+                    <button id="readAll" class="bg-sky-100 border-2 border-sky-300 text-sky-900 font-bold px-4 py-1.5 rounded-2xl text-sm active:scale-95">🔊 អានទាំងអស់</button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-5 items-center">
+                    <div class="text-8xl">${r.pic}</div>
+                    <div class="flex flex-col gap-2 w-full">
+                        <button class="line-btn text-left text-pink-600 font-black text-3xl sm:text-4xl px-3 py-2 rounded-2xl border-2 border-transparent" data-say="${r.title}">${r.title}</button>
+                        ${r.lines.map(l => `<button class="line-btn text-left text-slate-800 font-bold text-2xl sm:text-3xl px-3 py-2 rounded-2xl border-2 border-transparent hover:bg-pink-50" data-say="${stripEmoji(l)}">${l}</button>`).join('')}
+                    </div>
+                </div>`;
+            const btns = [...card.querySelectorAll('.line-btn')];
+            btns.forEach(b => b.onclick = () => { mark(b); Voice.say(b.dataset.say); });
+            document.getElementById('readAll').onclick = async () => {
+                for (const b of btns) {
+                    mark(b);
+                    await Voice.say(b.dataset.say);
+                    if (!document.body.contains(b)) return;
+                }
+                btns.forEach(x => x.classList.remove('playing'));
+            };
+            function mark(b) { btns.forEach(x => x.classList.toggle('playing', x === b)); }
+            Voice.preload([r.title, ...r.lines.map(stripEmoji)]);
+        }
+
+        /* ---------- 4a. Letter hunt ---------- */
+        const HUNT_SETS = [['ក', 'ខ'], ['ច', 'ឆ'], ['ក', 'ខ', 'ច', 'ឆ'], ['គ', 'ជ', 'ទ', 'ល'], ['ដ', 'ឋ', 'ឌ'], ['ប', 'ផ', 'ព', 'ភ'], ['ន', 'ណ', 'ម']];
+        let huntTarget = 'ក', huntLeft = 0, huntRound = 0;
+        function newHunt() {
+            const set = HUNT_SETS[huntRound++ % HUNT_SETS.length];
+            huntTarget = set[Math.floor(Math.random() * set.length)];
+            const cells = [];
+            const n = 20, targets = 5 + Math.floor(Math.random() * 3);
+            for (let i = 0; i < targets; i++) cells.push(huntTarget);
+            const others = set.filter(x => x !== huntTarget);
+            while (cells.length < n) cells.push(others[Math.floor(Math.random() * others.length)]);
+            huntLeft = targets;
+            document.getElementById('huntTarget').textContent = huntTarget;
+            document.getElementById('huntInfo').textContent = `នៅសល់ ${toKhmerNum(huntLeft)} តួ`;
+            const g = document.getElementById('huntGrid');
+            g.innerHTML = '';
+            shuffle(cells).forEach(ch => {
+                const b = document.createElement('button');
+                b.className = 'hunt-cell h-16 rounded-2xl bg-blue-50 border-2 border-blue-200 text-4xl font-bold text-blue-900 transition';
+                b.textContent = ch;
+                b.onclick = () => {
+                    if (b.classList.contains('found')) return;
+                    if (ch === huntTarget) {
+                        b.classList.add('found'); good(); huntLeft--;
+                        document.getElementById('huntInfo').textContent = huntLeft ? `នៅសល់ ${toKhmerNum(huntLeft)} តួ` : '🎉 ពូកែណាស់! រកឃើញទាំងអស់ហើយ +១ ⭐';
+                        if (!huntLeft) { star(); Voice.say(App.randomPraise()); if (window.confetti) confetti({ particleCount: 60, spread: 70 }); }
+                    } else {
+                        bad(); b.classList.remove('miss'); void b.offsetWidth; b.classList.add('miss');
+                        Voice.say(ch);
+                    }
+                };
+                g.appendChild(b);
+            });
+            Voice.say(huntTarget, { delay: 200 });
+        }
+
+        /* ---------- 4b. Missing consonant ---------- */
+        let fillItem = null, fillDone = false;
+        function newFill() {
+            fillDone = false;
+            fillItem = KHMER_DATA[Math.floor(Math.random() * KHMER_DATA.length)];
+            document.getElementById('fillPic').innerHTML = fillItem.visual;
+            document.getElementById('fillWord').innerHTML = `<span class="text-slate-300">…</span>${fillItem.rest}`;
+            document.getElementById('fillFeedback').textContent = '';
+            document.getElementById('fillNext').classList.add('hidden');
+            const opts = shuffle([fillItem.letter, ...shuffle(fillItem.distractors.filter(d => d !== fillItem.letter)).slice(0, 2)]);
+            const box = document.getElementById('fillChoices');
+            box.innerHTML = '';
+            opts.forEach(ch => {
+                const b = document.createElement('button');
+                b.className = 'h-20 rounded-3xl bg-gradient-to-b from-sky-300 to-blue-600 text-white text-5xl font-bold shadow-lg active:scale-95';
+                b.textContent = ch;
+                b.onclick = () => {
+                    if (fillDone) return;
+                    if (ch === fillItem.letter) {
+                        fillDone = true; good(); star();
+                        b.className = 'h-20 rounded-3xl bg-emerald-500 text-white text-5xl font-bold shadow-lg ring-4 ring-yellow-300';
+                        document.getElementById('fillWord').innerHTML = `<span class="text-pink-600">${fillItem.letter}</span>${fillItem.rest}`;
+                        document.getElementById('fillFeedback').innerHTML = `<span class="text-emerald-700">🎉 ត្រឹមត្រូវ! ${fillItem.letter} - ${fillItem.word} +១ ⭐</span>`;
+                        document.getElementById('fillNext').classList.remove('hidden');
+                        Voice.say([App.randomPraise(), fillItem.letter, fillItem.word], { delay: 400 });
+                    } else {
+                        bad(); b.disabled = true; b.classList.add('opacity-40');
+                        document.getElementById('fillFeedback').innerHTML = '<span class="text-rose-700">😅 សាកល្បងម្ដងទៀត!</span>';
+                        Voice.say(KHMER_PHRASES.tryAgain, { delay: 200 });
+                    }
+                };
+                box.appendChild(b);
+            });
+            sayFill();
+        }
+        function sayFill() { if (fillItem) Voice.say(fillItem.word); }
+
+        document.querySelectorAll('.game-chip').forEach(c => c.onclick = () => {
+            click();
+            document.querySelectorAll('.game-chip').forEach(x => x.setAttribute('aria-pressed', x === c));
+            document.querySelectorAll('.game-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'game-' + c.dataset.game));
+            if (c.dataset.game === 'hunt') newHunt(); else newFill();
+        });
+
+        /* ---------- init ---------- */
+        renderChips(); renderTable(); renderTraceGrid(); renderReadChips(); renderReading(); refresh();
+        document.querySelector('.game-chip').setAttribute('aria-pressed', 'true');
+        const startTab = (location.hash || '#spell').slice(1);
+        showTab(['spell', 'write', 'read', 'play'].includes(startTab) ? startTab : 'spell');
+        // first game prepared silently
+        (function prepHunt() { const m = Progress.muted; Progress.data.muted = true; newHunt(); Progress.data.muted = m; })();
+    </script>
+</body>
+</html>

@@ -3,11 +3,12 @@
 import { synthKhmer } from '../lib/tts.mjs';
 
 const KHMER_ONLY = /^[\u1780-\u17FF\u19E0-\u19FF\s!?.,។៕…\-0-9]+$/;
+const ENGLISH_ONLY = /^[A-Za-z0-9\s!?.,'’\-]+$/;
 
 export default async function handler(req, res) {
   const text = String((req.query && req.query.text) || '').trim();
-  if (!text || text.length > 180 || !KHMER_ONLY.test(text)) {
-    res.status(400).json({ error: 'text must be 1-180 Khmer characters' });
+  if (!text || text.length > 180 || !(KHMER_ONLY.test(text) || ENGLISH_ONLY.test(text))) {
+    res.status(400).json({ error: 'text must be 1-180 Khmer or English characters' });
     return;
   }
   try {
