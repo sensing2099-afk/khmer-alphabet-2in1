@@ -1,4 +1,5 @@
 node_modules/
 .vercel/
 public/
+vox-samples/
 .DS_Store

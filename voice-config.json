@@ -1,0 +1,10 @@
+{
+  "voxcpm": {
+    "model": "openbmb/VoxCPM2",
+    "voiceId": "kru-v1",
+    "design": "(A warm, gentle young Cambodian woman, a primary school teacher, speaking slowly and very clearly to small children)",
+    "refText": "សួស្ដីកូនៗ ថ្ងៃនេះយើងរៀនអានព្យញ្ជនៈខ្មែរជាមួយគ្នា។",
+    "cfg": 2.0,
+    "steps": 10
+  }
+}
