@@ -22,9 +22,10 @@ def fname(text: str) -> str:
     return 'tts-' + hashlib.sha1(f'{PROFILE}|{text}'.encode('utf-8')).hexdigest()[:12] + '.mp3'
 
 def to_mp3(wav_path: str, out_path: Path):
-    af = ('silenceremove=start_periods=1:start_threshold=-45dB,areverse,'
-          'silenceremove=start_periods=1:start_threshold=-45dB,areverse,'
-          'adelay=60,apad=pad_dur=0.12,loudnorm=I=-16:TP=-1.5')
+    # gentle trim: keep 80 ms before/after speech so short consonant bursts (ក, ក់) are not cut
+    af = ('silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.08,areverse,'
+          'silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.12,areverse,'
+          'apad=pad_dur=0.1')
     subprocess.run([FFMPEG, '-v', 'error', '-y', '-i', wav_path, '-af', af,
                     '-ar', '24000', '-ac', '1', '-b:a', '96k', str(out_path)], check=True)
 
@@ -63,6 +64,12 @@ def main():
             wav = model.generate(text=text, prompt_wav_path=str(REF_WAV), prompt_text=CFG['refText'],
                                  cfg_value=CFG['cfg'], inference_timesteps=CFG['steps'],
                                  retry_badcase=True, retry_badcase_max_times=3)
+            import numpy as np
+            wav = np.asarray(wav, dtype='float32').reshape(-1)
+            peak = float(np.max(np.abs(wav))) if wav.size else 0.0
+            if peak > 1e-4:
+                wav = wav * (0.89 / peak)          # even loudness across all phrases
+            print(f'   raw {wav.size / sr:.2f}s', flush=True)
             with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
                 sf.write(tmp.name, wav, sr)
                 out = AUDIO / fname(text)
