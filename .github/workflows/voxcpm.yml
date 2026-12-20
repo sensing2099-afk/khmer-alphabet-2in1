@@ -40,8 +40,10 @@ jobs:
           key: hf-voxcpm2-v1
       - name: Install VoxCPM (CPU)
         run: |
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q voxcpm soundfile
+          pip install -q "torch==2.8.0" "torchaudio==2.8.0" --index-url https://download.pytorch.org/whl/cpu
+          printf 'torch==2.8.0\ntorchaudio==2.8.0\n' > /tmp/constraints.txt
+          pip install -q voxcpm soundfile "torchcodec==0.7.*" -c /tmp/constraints.txt
+          python -c "import torch, torchaudio, voxcpm; print('torch', torch.__version__, 'torchaudio', torchaudio.__version__)"
       - run: npm ci
       - name: Generate
         env:
