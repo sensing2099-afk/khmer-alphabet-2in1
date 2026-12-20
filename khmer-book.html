@@ -379,6 +379,7 @@
         /* ---------- init ---------- */
         renderChips(); renderTable(); renderTraceGrid(); renderReadChips(); renderReading(); refresh();
         document.querySelector('.game-chip').setAttribute('aria-pressed', 'true');
+        window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (['spell', 'write', 'read', 'play'].includes(t)) showTab(t); });
         const startTab = (location.hash || '#spell').slice(1);
         showTab(['spell', 'write', 'read', 'play'].includes(startTab) ? startTab : 'spell');
         // first game prepared silently

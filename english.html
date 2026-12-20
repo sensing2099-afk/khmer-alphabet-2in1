@@ -440,6 +440,7 @@
         renderAbc(); renderNumbers(); renderTopicChips(); renderTopic(); refresh();
         (function prep() { const m = Progress.data.muted; Progress.data.muted = true; newMissing(); newMatch(); newBingo(); newPath(); Progress.data.muted = m; })();
         document.querySelector('.game-chip').setAttribute('aria-pressed', 'true');
+        window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (['abc', 'num', 'topics', 'games'].includes(t)) showTab(t); });
         const startTab = (location.hash || '#abc').slice(1);
         showTab(['abc', 'num', 'topics', 'games'].includes(startTab) ? startTab : 'abc');
     </script>
