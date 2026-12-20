@@ -61,13 +61,42 @@ const fileFor = (profile, text) =>
 const have = f => fs.existsSync(path.join(audioRoot, f)) || fs.existsSync(path.join(audioOut, f));
 
 // Teacher recordings uploaded to recordings/ (from record.html export) → clean MP3 (trim + even loudness)
+//   • loose files: recordings/recordings.json + rec-*.webm
+//   • or the exported .zip uploaded as-is (newest zip wins for the same word)
 const recDir = path.join(root, 'recordings');
-const recMap = fs.existsSync(path.join(recDir, 'recordings.json'))
-  ? JSON.parse(fs.readFileSync(path.join(recDir, 'recordings.json'), 'utf8')) : {};
+const recSrc = {};   // text -> absolute file path
+if (fs.existsSync(path.join(recDir, 'recordings.json'))) {
+  const m = JSON.parse(fs.readFileSync(path.join(recDir, 'recordings.json'), 'utf8'));
+  for (const [t, f] of Object.entries(m)) recSrc[t] = path.join(recDir, path.basename(f));
+}
+if (fs.existsSync(recDir)) {
+  const zips = fs.readdirSync(recDir).filter(f => f.toLowerCase().endsWith('.zip')).sort();
+  if (zips.length) {
+    const { unzipSync, strFromU8 } = await import('fflate');
+    for (const z of zips) {
+      try {
+        const files = unzipSync(new Uint8Array(fs.readFileSync(path.join(recDir, z))));
+        const key = Object.keys(files).find(k => k.endsWith('recordings.json'));
+        if (!key) { console.log(`⚠️ ${z}: no recordings.json`); continue; }
+        const map = JSON.parse(strFromU8(files[key]));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rec-'));
+        for (const [t, f] of Object.entries(map)) {
+          const entry = Object.keys(files).find(k => path.basename(k) === path.basename(f));
+          if (!entry) continue;
+          const dest = path.join(dir, path.basename(f));
+          fs.writeFileSync(dest, files[entry]);
+          recSrc[t] = dest;
+        }
+        console.log(`📦 ${z}: ${Object.keys(map).length} សំឡេង`);
+      } catch (e) { console.log(`❌ ${z}: ${e.message}`); }
+    }
+  }
+}
+const recMap = recSrc;
 const teacher = {};
 let recMade = 0, recFail = 0;
-for (const [text, file] of Object.entries(recMap)) {
-  const src = path.join(recDir, path.basename(file));
+for (const [text, srcPath] of Object.entries(recMap)) {
+  const src = srcPath;
   if (!fs.existsSync(src)) continue;
   const h = crypto.createHash('sha1').update(text).update(fs.readFileSync(src)).digest('hex').slice(0, 12);
   const out = `rec-${h}.mp3`;
