@@ -42,5 +42,5 @@ jobs:
             echo "No audio changes"
           else
             git commit -m "សំឡេងខ្មែរ Neural (MP3) — generated"
-            git push
+            git push || (git pull --rebase -X theirs && git push)
           fi

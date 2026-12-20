@@ -193,6 +193,12 @@ for (const text of todoEn) {
     console.log(`✅ [en] ${text}`);
   } catch (err) { enFail++; console.log(`❌ [en] ${text}: ${err.message}`); }
 }
+// VoxCPM2 not finished yet but allowPartial: use its files where they exist (rest stays Microsoft)
+let partialUsed = 0;
+if (!geminiComplete && premiumName === 'voxcpm' && VOX.allowPartial) {
+  for (const t of todo) if (gemFiles[t]) { manifest[t] = gemFiles[t]; partialUsed++; }
+  if (partialUsed) console.log(`🔀 ប្រើ VoxCPM2 បណ្ដោះអាសន្ន ${partialUsed}/${todo.length} (នៅសល់ប្រើ Microsoft)`);
+}
 closeTts();
 
 fs.writeFileSync(path.join(audioOut, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
