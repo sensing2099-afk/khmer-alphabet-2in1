@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  synthGemini, synthEdge, synthGoogle, closeTts, hasGemini, geminiProfile, edgeProfile, enProfile,
+  synthGemini, synthKiri, synthEdge, synthGoogle, closeTts, hasGemini, hasKiri, geminiProfile, kiriProfile, edgeProfile, enProfile,
   isKhmer, EN_VOICE, EN_RATE
 } from '../lib/tts.mjs';
 
@@ -69,29 +69,40 @@ const todoAll = [...texts].filter(t => !own[t]);
 const todo = todoAll.filter(isKhmer);          // Khmer: Gemini or Microsoft ស្រីមុំ
 const todoEn = todoAll.filter(t => !isKhmer(t)); // English: Microsoft child voice
 
-// 3) Gemini pass (files already in audio/ are reused even without a key, e.g. on Vercel)
-const gemFiles = {};
-let gemMade = 0, gemFail = 0;
-const gp = geminiProfile();
-for (const text of todo) { const f = fileFor(gp, text); if (have(f)) gemFiles[text] = f; }
-if (hasGemini()) {
-  for (const text of todo) {
-    if (gemFiles[text]) continue;
-    const f = fileFor(gp, text);
-    try {
-      const { audio, mime } = await synthGemini(text);
-      fs.writeFileSync(path.join(audioOut, f), /mpeg|mp3/i.test(mime) ? audio : toMp3(audio));
-      gemFiles[text] = f; gemMade++;
-      console.log(`✅ [gemini] ${text}`);
-      await sleep(Number(process.env.GEMINI_PACE_MS || 6500)); // ~9 requests/minute
-    } catch (err) {
-      gemFail++;
-      console.log(`❌ [gemini] ${text}: ${err.message}`);
-      if (err.daily) { console.log('⛔ Gemini daily quota reached — run again tomorrow to finish.'); break; }
+// 3) Premium Khmer voice pass (Kiri TTS, else Gemini). Sets already in audio/ are reused even without a key.
+const PREMIUM = [
+  { name: 'kiri', profile: kiriProfile(), enabled: hasKiri(), synth: synthKiri, pace: Number(process.env.KIRI_PACE_MS || 700) },
+  { name: 'gemini', profile: geminiProfile(), enabled: hasGemini(), synth: synthGemini, pace: Number(process.env.GEMINI_PACE_MS || 6500) }
+];
+let gemFiles = {}, gemMade = 0, gemFail = 0, premiumName = '';
+for (const eng of PREMIUM) {
+  const files = {};
+  for (const text of todo) { const f = fileFor(eng.profile, text); if (have(f)) files[text] = f; }
+  if (eng.enabled) {
+    for (const text of todo) {
+      if (files[text]) continue;
+      const f = fileFor(eng.profile, text);
+      try {
+        const { audio, mime } = await eng.synth(text);
+        fs.writeFileSync(path.join(audioOut, f), /mpeg|mp3/i.test(mime) ? audio : toMp3(audio));
+        files[text] = f; gemMade++;
+        console.log(`✅ [${eng.name}] ${text}`);
+        if (eng.pace && !process.env.TTS_NO_DELAY) await sleep(eng.pace);
+      } catch (err) {
+        gemFail++;
+        console.log(`❌ [${eng.name}] ${text}: ${err.message}`);
+        if (err.daily) { console.log(`⛔ ${eng.name}: stopped — run again later to finish.`); break; }
+      }
     }
   }
+  const complete = todo.length > 0 && todo.every(t => files[t]);
+  if (complete || eng.enabled || Object.keys(files).length) {
+    if (!premiumName || complete) { gemFiles = files; premiumName = eng.name; }
+  }
+  if (complete) break;
 }
 const geminiComplete = todo.length > 0 && todo.every(t => gemFiles[t]);
+const premiumProfile = (PREMIUM.find(e => e.name === premiumName) || PREMIUM[1]).profile;
 
 // 4) Microsoft Edge (only needed when Gemini isn't complete)
 const manifest = { ...own };
@@ -132,8 +143,8 @@ fs.writeFileSync(path.join(audioOut, 'manifest.json'), JSON.stringify(manifest, 
 // files worth keeping in the repo: what the manifest uses + partial Gemini progress
 fs.writeFileSync(path.join(out, 'audio-keep.json'), JSON.stringify([...new Set([...Object.values(manifest), ...Object.values(gemFiles)])]));
 
-const voice = geminiComplete ? geminiProfile().split('|').slice(0, 3).join(' ') : edgeProfile().split('|').slice(0, 2).join(' ');
+const voice = geminiComplete ? premiumProfile.split('|').slice(0, 3).join(' ') : edgeProfile().split('|').slice(0, 2).join(' ');
 console.log(`\nសំឡេងដែលប្រើ៖ ${voice}`);
-if (hasGemini() || Object.keys(gemFiles).length) console.log(`Gemini៖ ${Object.keys(gemFiles).length}/${todo.length} (ថ្មី ${gemMade}, បរាជ័យ ${gemFail})${geminiComplete ? ' ✅ គ្រប់ហើយ' : ' — run ម្ដងទៀតដើម្បីបន្ត'}`);
+if (premiumName && (Object.keys(gemFiles).length || hasKiri() || hasGemini())) console.log(`${premiumName}៖ ${Object.keys(gemFiles).length}/${todo.length} (ថ្មី ${gemMade}, បរាជ័យ ${gemFail})${geminiComplete ? ' ✅ គ្រប់ហើយ' : ' — run ម្ដងទៀតដើម្បីបន្ត'}`);
 console.log(`Edge ខ្មែរ៖ ថ្មី ${edgeMade}, បរាជ័យ ${edgeFail} • English៖ ថ្មី ${enMade}, បរាជ័យ ${enFail} • សំឡេងគ្រូថតផ្ទាល់ ${Object.keys(own).length} • សរុប ${texts.size}`);
 process.exit(0);

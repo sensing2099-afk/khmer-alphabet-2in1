@@ -28,6 +28,10 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npm run audio
+        env:
+          KIRI_API_KEY: ${{ secrets.KIRI_API_KEY }}
+          KIRI_VOICE: ${{ vars.KIRI_VOICE }}
+          KIRI_SPEED: ${{ vars.KIRI_SPEED }}
       - name: Commit audio files
         run: |
           git config user.name "github-actions[bot]"
