@@ -17,7 +17,7 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'public');
 const audioRoot = path.join(root, 'audio');
-const STATIC = ['index.html', 'peg.html', 'adventure.html', 'khmer-book.html', 'english.html', 'sw.js', 'manifest.webmanifest', 'assets', 'icons', 'audio'];
+const STATIC = ['index.html', 'peg.html', 'adventure.html', 'khmer-book.html', 'english.html', 'record.html', 'sw.js', 'manifest.webmanifest', 'assets', 'icons', 'audio'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let FFMPEG = 'ffmpeg';
@@ -60,11 +60,35 @@ const fileFor = (profile, text) =>
   'tts-' + crypto.createHash('sha1').update(`${profile}|${text}`).digest('hex').slice(0, 12) + '.mp3';
 const have = f => fs.existsSync(path.join(audioRoot, f)) || fs.existsSync(path.join(audioOut, f));
 
-// Teacher recordings (non tts-* entries in audio/manifest.json) always win
+// Teacher recordings uploaded to recordings/ (from record.html export) → clean MP3 (trim + even loudness)
+const recDir = path.join(root, 'recordings');
+const recMap = fs.existsSync(path.join(recDir, 'recordings.json'))
+  ? JSON.parse(fs.readFileSync(path.join(recDir, 'recordings.json'), 'utf8')) : {};
+const teacher = {};
+let recMade = 0, recFail = 0;
+for (const [text, file] of Object.entries(recMap)) {
+  const src = path.join(recDir, path.basename(file));
+  if (!fs.existsSync(src)) continue;
+  const h = crypto.createHash('sha1').update(text).update(fs.readFileSync(src)).digest('hex').slice(0, 12);
+  const out = `rec-${h}.mp3`;
+  try {
+    if (!fs.existsSync(path.join(audioOut, out))) {
+      execFileSync(FFMPEG, ['-v', 'error', '-y', '-i', src, '-af',
+        'highpass=f=80,silenceremove=start_periods=1:start_threshold=-42dB,areverse,silenceremove=start_periods=1:start_threshold=-42dB,areverse,adelay=60,apad=pad_dur=0.12,loudnorm=I=-16:TP=-1.5',
+        '-ar', '24000', '-ac', '1', '-b:a', '96k', path.join(audioOut, out)]);
+      recMade++;
+    }
+    teacher[text] = out;
+  } catch (e) { recFail++; console.log(`❌ [teacher] ${text}: ${e.message}`); }
+}
+if (Object.keys(recMap).length) console.log(`🎙️ សំឡេងគ្រូ៖ ${Object.keys(teacher).length}/${Object.keys(recMap).length} (បំប្លែងថ្មី ${recMade}, បរាជ័យ ${recFail})`);
+
+// Teacher recordings always win (also older non tts-* entries in audio/manifest.json)
 const committed = fs.existsSync(path.join(audioRoot, 'manifest.json'))
   ? JSON.parse(fs.readFileSync(path.join(audioRoot, 'manifest.json'), 'utf8')) : {};
 const own = {};
 for (const [t, f] of Object.entries(committed)) if (!f.startsWith('tts-') && have(f)) own[t] = f;
+Object.assign(own, teacher);
 const todoAll = [...texts].filter(t => !own[t]);
 const todo = todoAll.filter(isKhmer);          // Khmer: Gemini or Microsoft ស្រីមុំ
 const todoEn = todoAll.filter(t => !isKhmer(t)); // English: Microsoft child voice

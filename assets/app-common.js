@@ -26,7 +26,7 @@
 
   /* ---------- Progress (រក្សាទុកក្នុង browser) ---------- */
   const STORE_KEY = 'khmer-alphabet-app:v1';
-  const freshData = () => ({ stars: 0, stickers: ['ក'], muted: false });
+  const freshData = () => ({ stars: 0, stickers: ['ក'], muted: false, useLocalVoice: true });
   function loadData() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
@@ -75,6 +75,34 @@
     osc.stop(now + duration);
   }
 
+  /* ---------- Teacher recordings (IndexedDB, on this device) ---------- */
+  const RecStore = (() => {
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((res, rej) => {
+      if (!('indexedDB' in g)) return rej(new Error('no idb'));
+      const r = indexedDB.open('khmer-teacher-voice', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('rec');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    }));
+    const tx = async (mode, fn) => {
+      const db = await open();
+      return new Promise((res, rej) => {
+        const t = db.transaction('rec', mode);
+        const out = fn(t.objectStore('rec'));
+        t.oncomplete = () => res(out && out.result !== undefined ? out.result : out);
+        t.onerror = () => rej(t.error);
+      });
+    };
+    return {
+      keys: () => tx('readonly', s => s.getAllKeys()).catch(() => []),
+      get: text => tx('readonly', s => s.get(text)).catch(() => null),
+      put: (text, rec) => tx('readwrite', s => s.put(rec, text)),
+      del: text => tx('readwrite', s => s.delete(text)),
+      all: async () => { const ks = await RecStore.keys(); const out = []; for (const k of ks) out.push([k, await RecStore.get(k)]); return out; }
+    };
+  })();
+
   /* ---------- Voice (សំឡេងអានខ្មែរ) ---------- */
   const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
   const isKhmerText = t => /[\u1780-\u17FF]/.test(t);
@@ -88,12 +116,15 @@
     apiOk: isHttp,
     googleOk: true,
     speaking: false,
-    lastSource: '',        // 'mp3' | 'google' | 'device' | ''
+    lastSource: '',        // 'local' | 'mp3' | 'api' | 'google' | 'device' | ''
+    localKeys: new Set(),  // texts recorded by a teacher on this device
     _el: null,
     _token: 0,
     _finish: null,
     _blobs: new Map()
   };
+
+  RecStore.keys().then(ks => { ks.forEach(k => Voice.localKeys.add(k)); }).catch(() => {});
 
   if (isHttp) {
     fetch('audio/manifest.json', { cache: 'no-cache' })
@@ -112,6 +143,7 @@
 
   function sourcesFor(text) {
     const list = [];
+    if (Progress.data.useLocalVoice !== false && Voice.localKeys.has(text)) list.push({ kind: 'local', src: 'idb:' + text });
     const file = Voice.manifest[text];
     if (file) list.push({ kind: 'mp3', src: 'audio/' + file });
     if (Voice.apiOk) list.push({ kind: 'api', src: '/api/tts?text=' + encodeURIComponent(text) });
@@ -122,6 +154,11 @@
   // Same-origin audio → fetch as blob (cacheable offline by the service worker, no Range issues)
   async function resolveSrc(src) {
     if (/^https?:/i.test(src)) return src;
+    if (src.startsWith('idb:')) {
+      const rec = await RecStore.get(src.slice(4));
+      if (!rec || !rec.blob) throw new Error('no recording');
+      return URL.createObjectURL(rec.blob);
+    }
     if (Voice._blobs.has(src)) return Voice._blobs.get(src);
     const r = await fetch(src);
     const type = r.headers.get('content-type') || '';
@@ -185,6 +222,7 @@
       } catch (e) { result = false; }
       if (token !== Voice._token) return;
       if (result === true) { Voice.lastSource = s.kind; return; }
+      if (s.kind === 'local') continue;
       if (result === 'blocked' || result === 'aborted') return; // browser wants a tap first
       if (s.kind === 'api') Voice.apiOk = false;
       if (s.kind === 'google') Voice.googleOk = false;
@@ -223,7 +261,7 @@
   /** ទាញសំឡេងទុកជាមុន ដើម្បីឱ្យលេងភ្លាមៗ */
   function preload(texts) {
     (texts || []).forEach(t => {
-      const first = sourcesFor(t).find(s => s.kind !== 'google');
+      const first = sourcesFor(t).find(s => s.kind !== 'google' && s.kind !== 'local');
       if (first) resolveSrc(first.src).catch(() => {});
     });
   }
@@ -252,7 +290,7 @@
   }
 
   g.App = {
-    toKhmerNum, shuffle, wait, tone, Progress,
+    toKhmerNum, shuffle, wait, tone, Progress, RecStore,
     Voice: Object.assign(Voice, { say, stop, preload }),
     randomPraise: () => g.KHMER_PHRASES.praise[Math.floor(Math.random() * g.KHMER_PHRASES.praise.length)]
   };

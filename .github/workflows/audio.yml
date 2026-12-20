@@ -8,6 +8,7 @@ on:
     paths:
       - 'assets/khmer-data.js'
       - 'assets/book-data.js'
+      - 'recordings/**'
       - 'lib/tts.mjs'
       - 'scripts/build.mjs'
 
