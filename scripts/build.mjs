@@ -17,7 +17,7 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'public');
 const audioRoot = path.join(root, 'audio');
-const STATIC = ['index.html', 'peg.html', 'adventure.html', 'khmer-book.html', 'english.html', 'record.html', 'sw.js', 'manifest.webmanifest', 'assets', 'icons', 'audio'];
+const STATIC = ['index.html', 'peg.html', 'adventure.html', 'khmer-book.html', 'english.html', 'sw.js', 'manifest.webmanifest', 'assets', 'icons', 'audio'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let FFMPEG = 'ffmpeg';
@@ -60,66 +60,13 @@ const fileFor = (profile, text) =>
   'tts-' + crypto.createHash('sha1').update(`${profile}|${text}`).digest('hex').slice(0, 12) + '.mp3';
 const have = f => fs.existsSync(path.join(audioRoot, f)) || fs.existsSync(path.join(audioOut, f));
 
-// Teacher recordings uploaded to recordings/ (from record.html export) → clean MP3 (trim + even loudness)
-//   • loose files: recordings/recordings.json + rec-*.webm
-//   • or the exported .zip uploaded as-is (newest zip wins for the same word)
-const recDir = path.join(root, 'recordings');
-const recSrc = {};   // text -> absolute file path
-if (fs.existsSync(path.join(recDir, 'recordings.json'))) {
-  const m = JSON.parse(fs.readFileSync(path.join(recDir, 'recordings.json'), 'utf8'));
-  for (const [t, f] of Object.entries(m)) recSrc[t] = path.join(recDir, path.basename(f));
-}
-if (fs.existsSync(recDir)) {
-  const zips = fs.readdirSync(recDir).filter(f => f.toLowerCase().endsWith('.zip')).sort();
-  if (zips.length) {
-    const { unzipSync, strFromU8 } = await import('fflate');
-    for (const z of zips) {
-      try {
-        const files = unzipSync(new Uint8Array(fs.readFileSync(path.join(recDir, z))));
-        const key = Object.keys(files).find(k => k.endsWith('recordings.json'));
-        if (!key) { console.log(`⚠️ ${z}: no recordings.json`); continue; }
-        const map = JSON.parse(strFromU8(files[key]));
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rec-'));
-        for (const [t, f] of Object.entries(map)) {
-          const entry = Object.keys(files).find(k => path.basename(k) === path.basename(f));
-          if (!entry) continue;
-          const dest = path.join(dir, path.basename(f));
-          fs.writeFileSync(dest, files[entry]);
-          recSrc[t] = dest;
-        }
-        console.log(`📦 ${z}: ${Object.keys(map).length} សំឡេង`);
-      } catch (e) { console.log(`❌ ${z}: ${e.message}`); }
-    }
-  }
-}
-const recMap = recSrc;
-const teacher = {};
-let recMade = 0, recFail = 0;
-for (const [text, srcPath] of Object.entries(recMap)) {
-  const src = srcPath;
-  if (!fs.existsSync(src)) continue;
-  const h = crypto.createHash('sha1').update(text).update(fs.readFileSync(src)).digest('hex').slice(0, 12);
-  const out = `rec-${h}.mp3`;
-  try {
-    if (!fs.existsSync(path.join(audioOut, out))) {
-      execFileSync(FFMPEG, ['-v', 'error', '-y', '-i', src, '-af',
-        'highpass=f=80,silenceremove=start_periods=1:start_threshold=-42dB,areverse,silenceremove=start_periods=1:start_threshold=-42dB,areverse,adelay=60,apad=pad_dur=0.12,loudnorm=I=-16:TP=-1.5',
-        '-ar', '24000', '-ac', '1', '-b:a', '96k', path.join(audioOut, out)]);
-      recMade++;
-    }
-    teacher[text] = out;
-  } catch (e) { recFail++; console.log(`❌ [teacher] ${text}: ${e.message}`); }
-}
-if (Object.keys(recMap).length) console.log(`🎙️ សំឡេងគ្រូ៖ ${Object.keys(teacher).length}/${Object.keys(recMap).length} (បំប្លែងថ្មី ${recMade}, បរាជ័យ ${recFail})`);
-
-// Teacher recordings always win (also older non tts-* entries in audio/manifest.json)
 const committed = fs.existsSync(path.join(audioRoot, 'manifest.json'))
   ? JSON.parse(fs.readFileSync(path.join(audioRoot, 'manifest.json'), 'utf8')) : {};
+// hand-made MP3s (names not starting with tts-) listed in audio/manifest.json take priority
 const own = {};
-for (const [t, f] of Object.entries(committed)) if (!f.startsWith('tts-') && have(f)) own[t] = f;
-Object.assign(own, teacher);
+for (const [t, f] of Object.entries(committed)) if (!f.startsWith('tts-') && !f.startsWith('rec-') && have(f)) own[t] = f;
 const todoAll = [...texts].filter(t => !own[t]);
-const todo = todoAll.filter(isKhmer);          // Khmer: Gemini or Microsoft ស្រីមុំ
+const todo = todoAll.filter(isKhmer);          // Khmer: VoxCPM2 (Microsoft ស្រីមុំ for anything missing)
 const todoEn = todoAll.filter(t => !isKhmer(t)); // English: Microsoft child voice
 
 // 3) Premium Khmer voice pass (Kiri TTS, else Gemini). Sets already in audio/ are reused even without a key.
@@ -208,5 +155,5 @@ fs.writeFileSync(path.join(out, 'audio-keep.json'), JSON.stringify([...new Set([
 const voice = geminiComplete ? premiumProfile.split('|').slice(0, 3).join(' ') : edgeProfile().split('|').slice(0, 2).join(' ');
 console.log(`\nសំឡេងដែលប្រើ៖ ${voice}`);
 if (premiumName && (Object.keys(gemFiles).length || hasKiri() || hasGemini())) console.log(`${premiumName}៖ ${Object.keys(gemFiles).length}/${todo.length} (ថ្មី ${gemMade}, បរាជ័យ ${gemFail})${geminiComplete ? ' ✅ គ្រប់ហើយ' : ' — run ម្ដងទៀតដើម្បីបន្ត'}`);
-console.log(`Edge ខ្មែរ៖ ថ្មី ${edgeMade}, បរាជ័យ ${edgeFail} • English៖ ថ្មី ${enMade}, បរាជ័យ ${enFail} • សំឡេងគ្រូថតផ្ទាល់ ${Object.keys(own).length} • សរុប ${texts.size}`);
+console.log(`Edge ខ្មែរ៖ ថ្មី ${edgeMade}, បរាជ័យ ${edgeFail} • English៖ ថ្មី ${enMade}, បរាជ័យ ${enFail} • សរុប ${texts.size}`);
 process.exit(0);

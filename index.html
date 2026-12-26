@@ -121,7 +121,6 @@
         <section class="w-full bg-white/90 rounded-3xl p-4 border-2 border-indigo-200 shadow-sm">
             <p class="font-bold text-indigo-950 text-sm mb-3">🧑‍🏫 សម្រាប់លោកគ្រូ អ្នកគ្រូ</p>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="record.html" class="bg-violet-100 hover:bg-violet-200 border-2 border-violet-300 text-violet-900 font-bold px-4 py-2 rounded-2xl text-sm active:scale-95 transition">🎙️ ថតសំឡេងគ្រូ (ឥតគិតថ្លៃ)</a>
                 <button onclick="testVoice()" class="bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-900 font-bold px-4 py-2 rounded-2xl text-sm active:scale-95 transition">🗣️ សាកល្បងសំឡេង (ក - កុក)</button>
                 <button id="installBtn" onclick="installApp()" class="hidden bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-emerald-900 font-bold px-4 py-2 rounded-2xl text-sm active:scale-95 transition">📲 ដំឡើងជាកម្មវិធី</button>
                 <button onclick="resetProgress()" class="bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-800 font-bold px-4 py-2 rounded-2xl text-sm active:scale-95 transition">♻️ កំណត់ផ្កាយ & ស្ទីគ័រឡើងវិញ</button>
@@ -137,8 +136,7 @@
     <script>
         const { Progress, Voice } = App;
         const SOURCE_LABEL = {
-            local: '✅ សំឡេង៖ សំឡេងគ្រូ ដែលថតលើឧបករណ៍នេះ 🎙️',
-            mp3: '✅ សំឡេង៖ សំឡេងខ្មែរ Neural (MP3) — ច្បាស់ និងដំណើរការក្រៅបណ្ដាញ',
+            mp3: '✅ សំឡេង៖ សំឡេងខ្មែរ VoxCPM2 (MP3) — ច្បាស់ និងដំណើរការក្រៅបណ្ដាញ',
             api: '✅ សំឡេង៖ សំឡេងខ្មែរ Neural ពី server',
             google: '✅ សំឡេង៖ Google ភាសាខ្មែរ (បម្រុង)',
             device: '⚠️ សំឡេង៖ សំឡេងរបស់ឧបករណ៍ — អាចមិនច្បាស់។ សូមពិនិត្យអ៊ីនធឺណិត ឬ deploy ឡើងវិញ។'

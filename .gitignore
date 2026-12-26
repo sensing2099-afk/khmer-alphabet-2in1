@@ -3,3 +3,4 @@ node_modules/
 public/
 vox-samples/
 .DS_Store
+__pycache__/
